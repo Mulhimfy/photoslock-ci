@@ -1,7 +1,7 @@
 # PhotosLockKit (Android): the plain-Kotlin core (archive, sealed files,
 # watermark maths, metadata strippers, local transfer) compiled on a plain JVM
 # and checked against the Node reference (tool/plock_ref.mjs) both ways, and the
-# bundled 8-bit NSFW model against the float original.
+# bundled 8-bit NSFW model against the float original on photos.
 # Workflows only: source by read-only deploy key, every log is encrypted before
 # upload, so the run page shows only PASS / FAIL / INFO lines.
 name: kit-android-check
@@ -71,20 +71,30 @@ jobs:
               return it.get_tensor(o['index'])[0], list(i['shape']), list(o['shape'])
 
           rs = np.random.RandomState(1)
-          samples = [
+          synthetic = [
               ('gray', Image.new('RGB', (300, 200), (128, 128, 128))),
               ('noise', Image.fromarray(rs.randint(0, 255, (240, 320, 3), dtype=np.uint8))),
               ('skin tone', Image.new('RGB', (256, 256), (224, 172, 140))),
-          ] + [(p.rsplit('/', 1)[-1], Image.open(p)) for p in sys.argv[3:]]
+          ]
+          photos = [(p.rsplit('/', 1)[-1], Image.open(p)) for p in sys.argv[3:]]
+          try:
+              from skimage import data
+              for n in ['astronaut', 'coffee', 'chelsea', 'rocket', 'camera']:
+                  photos.append((n, Image.fromarray(getattr(data, n)()).convert('RGB')))
+          except Exception as e:
+              print(f'INFO skimage photos unavailable: {e}')
           worst = 0.0
-          for name, img in samples:
-              x = prep(img)
-              a, ishape, oshape = run(q, x)
-              b, _, _ = run(f, x)
-              worst = max(worst, abs(float(a[1]) - float(b[1])))
-              print(f'INFO nsfw {name}: 8-bit {a[1]:.4f}, float {b[1]:.4f}, in {ishape}, out {oshape}')
-          ok = worst < 0.05
-          print(('PASS' if ok else 'FAIL') + f' nsfw 8-bit model agrees with the float model (max diff {worst:.4f})')
+          for kind, items in (('synthetic', synthetic), ('photo', photos)):
+              for name, img in items:
+                  x = prep(img)
+                  a, ishape, oshape = run(q, x)
+                  b, _, _ = run(f, x)
+                  if kind == 'photo':
+                      worst = max(worst, abs(float(a[1]) - float(b[1])))
+                  print(f'INFO nsfw {kind} {name}: 8-bit {a[1]:.4f}, float {b[1]:.4f}')
+          print(f'INFO nsfw model input {ishape}, output {oshape}')
+          ok = worst < 0.03 and len(photos) >= 5
+          print(('PASS' if ok else 'FAIL') + f' nsfw 8-bit model agrees with the float model on {len(photos)} photos (max diff {worst:.4f})')
           PY
           {
             set -x
@@ -126,7 +136,7 @@ jobs:
               echo "FAIL compile on a plain JVM (see the sealed log)" >> "$R"
             fi
             # The bundled model against the float original, same preprocessing as the Kotlin code.
-            python -m pip install -q ai-edge-litert==1.4.0 numpy pillow
+            python -m pip install -q ai-edge-litert==1.4.0 numpy pillow scikit-image
             curl -sSL -o "$RUNNER_TEMP/nsfw-float.tflite" https://raw.githubusercontent.com/devzwy/open_nsfw_android/master/data/nsfw.tflite
             for s in dress bikini; do
               curl -sSL -o "$RUNNER_TEMP/$s.jpeg" "https://raw.githubusercontent.com/hoyaaaa/nsfw_detector_flutter/main/example/assets/$s.jpeg"
@@ -196,20 +206,30 @@ jobs:
               return it.get_tensor(o['index'])[0], list(i['shape']), list(o['shape'])
 
           rs = np.random.RandomState(1)
-          samples = [
+          synthetic = [
               ('gray', Image.new('RGB', (300, 200), (128, 128, 128))),
               ('noise', Image.fromarray(rs.randint(0, 255, (240, 320, 3), dtype=np.uint8))),
               ('skin tone', Image.new('RGB', (256, 256), (224, 172, 140))),
-          ] + [(p.rsplit('/', 1)[-1], Image.open(p)) for p in sys.argv[3:]]
+          ]
+          photos = [(p.rsplit('/', 1)[-1], Image.open(p)) for p in sys.argv[3:]]
+          try:
+              from skimage import data
+              for n in ['astronaut', 'coffee', 'chelsea', 'rocket', 'camera']:
+                  photos.append((n, Image.fromarray(getattr(data, n)()).convert('RGB')))
+          except Exception as e:
+              print(f'INFO skimage photos unavailable: {e}')
           worst = 0.0
-          for name, img in samples:
-              x = prep(img)
-              a, ishape, oshape = run(q, x)
-              b, _, _ = run(f, x)
-              worst = max(worst, abs(float(a[1]) - float(b[1])))
-              print(f'INFO nsfw {name}: 8-bit {a[1]:.4f}, float {b[1]:.4f}, in {ishape}, out {oshape}')
-          ok = worst < 0.05
-          print(('PASS' if ok else 'FAIL') + f' nsfw 8-bit model agrees with the float model (max diff {worst:.4f})')
+          for kind, items in (('synthetic', synthetic), ('photo', photos)):
+              for name, img in items:
+                  x = prep(img)
+                  a, ishape, oshape = run(q, x)
+                  b, _, _ = run(f, x)
+                  if kind == 'photo':
+                      worst = max(worst, abs(float(a[1]) - float(b[1])))
+                  print(f'INFO nsfw {kind} {name}: 8-bit {a[1]:.4f}, float {b[1]:.4f}')
+          print(f'INFO nsfw model input {ishape}, output {oshape}')
+          ok = worst < 0.03 and len(photos) >= 5
+          print(('PASS' if ok else 'FAIL') + f' nsfw 8-bit model agrees with the float model on {len(photos)} photos (max diff {worst:.4f})')
           PY
           cat > "$RUNNER_TEMP/convert.py" <<'PY'
           import sys
@@ -232,7 +252,7 @@ jobs:
           PY
           {
             set -x
-            python -m pip install -q tensorflow-cpu==2.17.1 ai-edge-litert==1.4.0 pillow
+            python -m pip install -q tensorflow-cpu==2.17.1 ai-edge-litert==1.4.0 pillow scikit-image
             B=https://raw.githubusercontent.com/devzwy/open_nsfw_android/master/data
             curl -sSL -o "$RUNNER_TEMP/frozen_nsfw.pb" "$B/frozen_nsfw.pb"
             curl -sSL -o "$RUNNER_TEMP/nsfw-float.tflite" "$B/nsfw.tflite"
@@ -249,7 +269,7 @@ jobs:
               sed 's/^\(PASS\|FAIL\|INFO\) nsfw/\1 new int8 model:/' "$O/cmp.txt" | grep -E '^(PASS|FAIL|INFO) ' >> "$R"
             fi
             python -I "$RUNNER_TEMP/nsfw_check.py" "$RUNNER_TEMP/nsfw2.tflite" "$RUNNER_TEMP/nsfw-float.tflite" "$RUNNER_TEMP/dress.jpeg" "$RUNNER_TEMP/bikini.jpeg" > "$O/cmp-old.txt" 2>&1
-            grep -E '^(PASS|FAIL) ' "$O/cmp-old.txt" | sed 's/^\(PASS\|FAIL\) /INFO old nsfw2.tflite: /' >> "$R"
+            grep -E '^(PASS|FAIL|INFO) ' "$O/cmp-old.txt" | sed -E 's/^(PASS|FAIL|INFO) (nsfw )?/INFO old nsfw2.tflite: /' >> "$R"
             set +x
           } > "$O/convert.log" 2>&1
           grep -E '^(PASS|FAIL|INFO) ' "$R" >> "$GITHUB_STEP_SUMMARY"
