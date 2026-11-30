@@ -40,9 +40,59 @@ jobs:
         with:
           distribution: zulu
           java-version: 17
+      - name: PhotosLockKit, Swift formats against the Node reference (both ways), iOS typecheck
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"; touch "$RUNNER_TEMP/out/summary.txt"
+          res() { echo "$1 $2" | tee -a "$RUNNER_TEMP/out/summary.txt"; }
+          cd app
+          K=modules/photoslock-kit
+          if [ ! -f "$K/ios/KitCore.swift" ] || [ ! -f "$K/test/ios/main.swift" ]; then res INFO "no PhotosLockKit iOS sources at this ref"; exit 0; fi
+          V="$RUNNER_TEMP/kitvec"; W="$RUNNER_TEMP/kitwork"; L="$RUNNER_TEMP/out/kit-node.log"; mkdir -p "$W"
+          node tool/plock_ref.mjs vectors "$V" > "$L" 2>&1 || res FAIL "kit: the Node vectors were not written"
+          if swiftc -O "$K/ios/KitCore.swift" "$K/ios/PlockArchive.swift" "$K/ios/SealedFile.swift" "$K/ios/WatermarkMath.swift" \
+               "$K/test/ios/main.swift" -o "$RUNNER_TEMP/kit_check" > "$RUNNER_TEMP/out/kit-build.log" 2>&1; then
+            "$RUNNER_TEMP/kit_check" "$V" "$W" 2> "$RUNNER_TEMP/out/kit-check-stderr.log" | grep -E '^(PASS|FAIL|INFO) ' | cut -c1-200 | tee -a "$RUNNER_TEMP/out/summary.txt" || true
+            KEY=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1])).rawKeyB64)' "$V/expected.json") || KEY=""
+            PW=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1])).password)' "$V/expected.json") || PW=""
+            for kind in raw password; do
+              if [ "$kind" = raw ]; then SECRET="raw:$KEY"; else SECRET="$PW"; fi
+              if node tool/plock_ref.mjs read "$W/swift-$kind.plock" "$SECRET" "$W/node-$kind" > "$W/node-$kind.json" 2>> "$L" && node -e '
+                const fs = require("fs"), c = require("crypto"), p = require("path");
+                const [e, d, j] = process.argv.slice(1);
+                const x = JSON.parse(fs.readFileSync(e)), r = JSON.parse(fs.readFileSync(j));
+                const ok = r.manifest === x.manifest && r.files.length === x.files.length && x.files.every((f) => {
+                  const q = p.join(d, f.name);
+                  return fs.existsSync(q) && c.createHash("sha256").update(fs.readFileSync(q)).digest("hex") === f.sha256;
+                });
+                process.exit(ok ? 0 : 1);' "$V/expected.json" "$W/node-$kind" "$W/node-$kind.json" 2>> "$L"; then
+                res PASS "kit: Node reads the $kind archive Swift wrote (manifest, names, sha256)"
+              else
+                res FAIL "kit: Node cannot read the $kind archive Swift wrote"
+              fi
+            done
+            WANT=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1])).sealedBigSha256)' "$V/expected.json") || WANT=""
+            if node tool/plock_ref.mjs open "$W/swift-big.plkf" "$W/node-big.bin" "$KEY" 2>> "$L" && [ "$(shasum -a 256 "$W/node-big.bin" | cut -d' ' -f1)" = "$WANT" ]; then
+              res PASS "kit: Node opens the file Swift sealed (sha256)"
+            else
+              res FAIL "kit: Node cannot open the file Swift sealed"
+            fi
+          else
+            res FAIL "kit: the format test did not build (see kit-build.log)"
+          fi
+          rm -rf "$V" "$W" "$RUNNER_TEMP/kit_check"
+          # Every iOS source but the Expo module file, against the simulator SDK:
+          # their compile errors show here in a minute instead of after the build.
+          SRCS=$(ls "$K"/ios/*.swift | grep -v PhotosLockKitModule.swift)
+          if xcrun swiftc -typecheck -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" -target arm64-apple-ios15.1-simulator \
+               -swift-version 5 $SRCS > "$RUNNER_TEMP/out/kit-typecheck.log" 2>&1; then
+            res PASS "kit: the iOS sources typecheck (iOS 15.1 target)"
+          else
+            res FAIL "kit: the iOS sources do not typecheck (see kit-typecheck.log)"
+            exit 1
+          fi
       - name: Build for the simulator (Release, embedded bundle, no OTA check)
         run: |
-          mkdir -p "$RUNNER_TEMP/out"; : > "$RUNNER_TEMP/out/summary.txt"
+          mkdir -p "$RUNNER_TEMP/out"; touch "$RUNNER_TEMP/out/summary.txt"
           cd app
           git rev-parse --short HEAD > "$RUNNER_TEMP/out/commit.txt"
           {
@@ -74,6 +124,19 @@ jobs:
             echo "PASS the notes cipher module is linked" | tee -a "$RUNNER_TEMP/out/summary.txt"
           else
             echo "FAIL the notes cipher module is not linked" | tee -a "$RUNNER_TEMP/out/summary.txt"
+          fi
+          # The native kit (modules/photoslock-kit), when the ref has it: linked, its model in the app.
+          if [ -d modules/photoslock-kit/ios ]; then
+            if grep -rqs "PhotosLockKitModule" ios/Pods/Target\ Support\ Files/*/ExpoModulesProvider.swift ios/*/ExpoModulesProvider.swift; then
+              echo "PASS the PhotosLockKit module is linked" | tee -a "$RUNNER_TEMP/out/summary.txt"
+            else
+              echo "FAIL the PhotosLockKit module is not linked" | tee -a "$RUNNER_TEMP/out/summary.txt"
+            fi
+            if [ -n "$APP" ] && { [ -f "$APP/PhotosLockNSFW.mlmodel" ] || [ -d "$APP/PhotosLockNSFW.mlmodelc" ]; }; then
+              echo "PASS the NSFW model is in the app" | tee -a "$RUNNER_TEMP/out/summary.txt"
+            elif [ -n "$APP" ]; then
+              echo "FAIL the NSFW model is not in the app" | tee -a "$RUNNER_TEMP/out/summary.txt"
+            fi
           fi
           test -n "$APP"
       - name: Notes cipher, CryptoKit against the JS library
