@@ -151,6 +151,9 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Launch on a simulator, check the backup flag
+        env:
+          # The XCTest driver sometimes needs more than Maestro's default to start on the runner.
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
         run: |
           OUT="$RUNNER_TEMP/out"
           res() { echo "$1 $2" | tee -a "$OUT/summary.txt"; }
@@ -181,7 +184,9 @@ jobs:
           # A secure note through the app: sealed by CryptoKit on save, opened again after a relaunch.
           mkdir -p "$OUT/maestro"
           flow() { (cd "$OUT/maestro" && maestro --device "$DEV" test --debug-output "$OUT/maestro/$1" "$GITHUB_WORKSPACE/ci/ios/$1.yaml") > "$OUT/maestro-$1.txt" 2>&1; }
-          if flow setup; then
+          # A driver that never started ran no step, so one more try is safe.
+          setup_ok() { flow setup && return 0; grep -q "iOS driver not ready" "$OUT/maestro-setup.txt" && sleep 20 && flow setup; }
+          if setup_ok; then
             res PASS "first run on iOS: onboarding, passcode, Albums"
             if flow note; then res PASS "a secure note is saved (sealed by CryptoKit)"; else res FAIL "saving a secure note" "see maestro-note.txt"; fi
             if flow note_reopen; then res PASS "after a relaunch the note opens again (CryptoKit)"; else res FAIL "the note did not open after a relaunch" "see maestro-note_reopen.txt"; fi
