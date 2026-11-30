@@ -185,6 +185,11 @@ jobs:
             res PASS "first run on iOS: onboarding, passcode, Albums"
             if flow note; then res PASS "a secure note is saved (sealed by CryptoKit)"; else res FAIL "saving a secure note" "see maestro-note.txt"; fi
             if flow note_reopen; then res PASS "after a relaunch the note opens again (CryptoKit)"; else res FAIL "the note did not open after a relaunch" "see maestro-note_reopen.txt"; fi
+            # 1.2.0: every new hub and feature screen in and out (skipped on refs without them).
+            if [ -f app/src/screens/PrivacyToolsScreen.js ] || [ -f "$GITHUB_WORKSPACE/app/src/screens/PrivacyToolsScreen.js" ]; then
+              if flow features; then res PASS "1.2.0 tour: every new feature screen opens on iOS"; else res FAIL "1.2.0 feature screens on iOS" "see maestro-features.txt"; fi
+              pgrep -f "$EXE.app/$EXE" > /dev/null && res PASS "the app is alive after the 1.2.0 tour" || res FAIL "the app died during the 1.2.0 tour"
+            fi
           else
             res FAIL "first run on iOS" "see maestro-setup.txt"
           fi
