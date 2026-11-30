@@ -11,11 +11,16 @@ on:
       ref:
         description: Photos-lock branch
         default: main
+      convert_model:
+        description: Only rebuild the 8-bit NSFW model from open_nsfw's frozen graph (sealed output)
+        type: boolean
+        default: false
 permissions:
   contents: read
 
 jobs:
   check:
+    if: ${{ !inputs.convert_model }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -144,6 +149,120 @@ jobs:
           tar czf "$RUNNER_TEMP/out.tgz" -C "$RUNNER_TEMP" out
           openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ARTIFACT_KEY -in "$RUNNER_TEMP/out.tgz" -out sealed/out.tgz.sealed
           rm -rf "$RUNNER_TEMP/out" "$RUNNER_TEMP/out.tgz" "$RUNNER_TEMP/work" "$RUNNER_TEMP/vec" app
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sealed
+          path: sealed/out.tgz.sealed
+          retention-days: 2
+      - name: Verdict
+        run: exit "$(cat "$RUNNER_TEMP/verdict" 2>/dev/null || echo 1)"
+
+  convert:
+    # Provenance of modules/photoslock-kit/android/src/main/assets/photoslockkit_open_nsfw.tflite:
+    # open_nsfw's frozen TensorFlow graph (from open_nsfw_android) converted with
+    # dynamic-range quantization (int8 weights, per channel), then compared with the float model.
+    if: ${{ inputs.convert_model }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Convert (output kept private)
+        run: |
+          O="$RUNNER_TEMP/out"; mkdir -p "$O"
+          R="$O/results.txt"; : > "$R"
+          cat > "$RUNNER_TEMP/nsfw_check.py" <<'PY'
+          import sys
+          import numpy as np
+          from PIL import Image
+          from ai_edge_litert.interpreter import Interpreter
+
+          q, f = sys.argv[1], sys.argv[2]
+          MEAN = np.array([103.939, 116.779, 123.68], dtype=np.float32)
+
+          def prep(img):
+              img = img.convert('RGB').resize((256, 256), Image.BILINEAR)
+              a = np.asarray(img, dtype=np.float32)[16:240, 16:240, ::-1] - MEAN
+              return np.ascontiguousarray(a[None])
+
+          def run(path, x):
+              it = Interpreter(model_path=path)
+              it.allocate_tensors()
+              i, o = it.get_input_details()[0], it.get_output_details()[0]
+              it.set_tensor(i['index'], x)
+              it.invoke()
+              return it.get_tensor(o['index'])[0], list(i['shape']), list(o['shape'])
+
+          rs = np.random.RandomState(1)
+          samples = [
+              ('gray', Image.new('RGB', (300, 200), (128, 128, 128))),
+              ('noise', Image.fromarray(rs.randint(0, 255, (240, 320, 3), dtype=np.uint8))),
+              ('skin tone', Image.new('RGB', (256, 256), (224, 172, 140))),
+          ] + [(p.rsplit('/', 1)[-1], Image.open(p)) for p in sys.argv[3:]]
+          worst = 0.0
+          for name, img in samples:
+              x = prep(img)
+              a, ishape, oshape = run(q, x)
+              b, _, _ = run(f, x)
+              worst = max(worst, abs(float(a[1]) - float(b[1])))
+              print(f'INFO nsfw {name}: 8-bit {a[1]:.4f}, float {b[1]:.4f}, in {ishape}, out {oshape}')
+          ok = worst < 0.05
+          print(('PASS' if ok else 'FAIL') + f' nsfw 8-bit model agrees with the float model (max diff {worst:.4f})')
+          PY
+          cat > "$RUNNER_TEMP/convert.py" <<'PY'
+          import sys
+          import tensorflow as tf
+
+          pb, out = sys.argv[1], sys.argv[2]
+          gd = tf.compat.v1.GraphDef()
+          gd.ParseFromString(open(pb, 'rb').read())
+          inputs = [n.name for n in gd.node if n.op == 'Placeholder']
+          names = {n.name for n in gd.node}
+          output = 'predictions' if 'predictions' in names else [n.name for n in gd.node if n.op == 'Softmax'][-1]
+          inp = 'input' if 'input' in inputs else inputs[0]
+          print(f'INFO graph placeholders {inputs}, using {inp} -> {output}, TF {tf.__version__}')
+          conv = tf.compat.v1.lite.TFLiteConverter.from_frozen_graph(
+              pb, input_arrays=[inp], output_arrays=[output], input_shapes={inp: [1, 224, 224, 3]})
+          conv.optimizations = [tf.lite.Optimize.DEFAULT]
+          data = conv.convert()
+          open(out, 'wb').write(data)
+          print(f'INFO converted model {len(data)} bytes')
+          PY
+          {
+            set -x
+            python -m pip install -q tensorflow-cpu==2.17.1 ai-edge-litert==1.4.0 pillow
+            B=https://raw.githubusercontent.com/devzwy/open_nsfw_android/master/data
+            curl -sSL -o "$RUNNER_TEMP/frozen_nsfw.pb" "$B/frozen_nsfw.pb"
+            curl -sSL -o "$RUNNER_TEMP/nsfw-float.tflite" "$B/nsfw.tflite"
+            curl -sSL -o "$RUNNER_TEMP/nsfw2.tflite" "$B/nsfw2.tflite"
+            for s in dress bikini; do
+              curl -sSL -o "$RUNNER_TEMP/$s.jpeg" "https://raw.githubusercontent.com/hoyaaaa/nsfw_detector_flutter/main/example/assets/$s.jpeg"
+            done
+            sha256sum "$RUNNER_TEMP/frozen_nsfw.pb" "$RUNNER_TEMP/nsfw-float.tflite" > "$O/sources.sha256"
+            python -I "$RUNNER_TEMP/convert.py" "$RUNNER_TEMP/frozen_nsfw.pb" "$O/open_nsfw_int8.tflite" > "$O/convert.txt" 2>&1
+            grep -E '^INFO ' "$O/convert.txt" >> "$R" || echo "FAIL conversion (see the sealed log)" >> "$R"
+            if [ -s "$O/open_nsfw_int8.tflite" ]; then
+              sha256sum "$O/open_nsfw_int8.tflite" >> "$O/sources.sha256"
+              python -I "$RUNNER_TEMP/nsfw_check.py" "$O/open_nsfw_int8.tflite" "$RUNNER_TEMP/nsfw-float.tflite" "$RUNNER_TEMP/dress.jpeg" "$RUNNER_TEMP/bikini.jpeg" > "$O/cmp.txt" 2>&1
+              sed 's/^\(PASS\|FAIL\|INFO\) nsfw/\1 new int8 model:/' "$O/cmp.txt" | grep -E '^(PASS|FAIL|INFO) ' >> "$R"
+            fi
+            python -I "$RUNNER_TEMP/nsfw_check.py" "$RUNNER_TEMP/nsfw2.tflite" "$RUNNER_TEMP/nsfw-float.tflite" "$RUNNER_TEMP/dress.jpeg" "$RUNNER_TEMP/bikini.jpeg" > "$O/cmp-old.txt" 2>&1
+            grep -E '^(PASS|FAIL) ' "$O/cmp-old.txt" | sed 's/^\(PASS\|FAIL\) /INFO old nsfw2.tflite: /' >> "$R"
+            set +x
+          } > "$O/convert.log" 2>&1
+          grep -E '^(PASS|FAIL|INFO) ' "$R" >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '^FAIL' "$R" || ! grep -q '^PASS' "$R"; then echo 1 > "$RUNNER_TEMP/verdict"; else echo 0 > "$RUNNER_TEMP/verdict"; fi
+      - name: Seal
+        if: always()
+        env:
+          ARTIFACT_KEY: ${{ secrets.ARTIFACT_KEY }}
+        run: |
+          mkdir -p sealed "$RUNNER_TEMP/out"
+          tar czf "$RUNNER_TEMP/out.tgz" -C "$RUNNER_TEMP" out
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ARTIFACT_KEY -in "$RUNNER_TEMP/out.tgz" -out sealed/out.tgz.sealed
+          rm -rf "$RUNNER_TEMP/out" "$RUNNER_TEMP/out.tgz"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
