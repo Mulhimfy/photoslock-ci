@@ -1,0 +1,175 @@
+appId: com.photoslocked.app
+---
+# 1.2.0: every new hub and feature screen opens, shows its first words, and
+# comes back. A screenshot of each for a look at the real rendering.
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Passcode & Recovery"
+    timeout: 8000
+- takeScreenshot: f01_settings
+- tapOn: "Passcode & Recovery"
+- extendedWaitUntil:
+    visible: "Change Passcode"
+    timeout: 8000
+- takeScreenshot: f02_passcode_hub
+- tapOn: "Recovery Key.*"
+- extendedWaitUntil:
+    visible: "Make My Key"
+    timeout: 8000
+- takeScreenshot: f03_recovery_key
+- tapOn: "Make My Key"
+- extendedWaitUntil:
+    visible: "I Saved It"
+    timeout: 8000
+- takeScreenshot: f04_key_shown
+- back
+- back
+- extendedWaitUntil:
+    visible: "Lock Screen"
+    timeout: 8000
+- tapOn: "Lock Screen"
+- extendedWaitUntil:
+    visible: "What a stranger sees"
+    timeout: 8000
+- takeScreenshot: f05_lock_style
+- back
+- tapOn: "Intruder Alert"
+- extendedWaitUntil:
+    visible: "Know who tried"
+    timeout: 8000
+- takeScreenshot: f06_intruder
+- tapOn: "Guard Mode.*"
+- extendedWaitUntil:
+    visible: "Arm Guard"
+    timeout: 8000
+- takeScreenshot: f07_guard
+- back
+- back
+- tapOn: "Decoys & Vaults"
+- extendedWaitUntil:
+    visible: "If someone makes you open it"
+    timeout: 8000
+- takeScreenshot: f08_decoys
+- scrollUntilVisible:
+    element: "More Vaults.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: "More Vaults.*"
+- extendedWaitUntil:
+    visible: "Add a Vault"
+    timeout: 8000
+- takeScreenshot: f09_vaults
+- back
+- back
+- tapOn: "Time & Place"
+- extendedWaitUntil:
+    visible: "Private by place and time"
+    timeout: 8000
+- takeScreenshot: f10_time_place
+- tapOn: "Away Mode.*"
+- extendedWaitUntil:
+    visible: "Set Home Here"
+    timeout: 8000
+- takeScreenshot: f11_away
+- back
+- scrollUntilVisible:
+    element: "Dead-Man Switch.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: "Dead-Man Switch.*"
+- extendedWaitUntil:
+    visible: "If you stop opening it"
+    timeout: 8000
+- takeScreenshot: f12_deadman
+- back
+- back
+- scrollUntilVisible:
+    element: "Privacy Tools.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: "Privacy Tools.*"
+- extendedWaitUntil:
+    visible: "Private beyond the vault"
+    timeout: 8000
+- takeScreenshot: f13_privacy_tools
+- tapOn: "Copy Hunter.*"
+- extendedWaitUntil:
+    visible: "Find every copy"
+    timeout: 8000
+- takeScreenshot: f14_copy_hunter
+- back
+- tapOn: "Trash Sweep.*"
+- extendedWaitUntil:
+    visible: "Empty Recently Deleted"
+    timeout: 8000
+- takeScreenshot: f15_trash_sweep
+- back
+- scrollUntilVisible:
+    element: "Sensitive Sweep.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: "Sensitive Sweep.*"
+- extendedWaitUntil:
+    visible: "Find what you should hide"
+    timeout: 8000
+- takeScreenshot: f16_sensitive_sweep
+- back
+- scrollUntilVisible:
+    element: "Leak Check.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: "Leak Check.*"
+- extendedWaitUntil:
+    visible: "Pick the Copy"
+    timeout: 8000
+- takeScreenshot: f17_leak_check
+- back
+- back
+- scrollUntilVisible:
+    element: "Backup & Move.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: "Backup & Move.*"
+- extendedWaitUntil:
+    visible: "Your vault, never lost"
+    timeout: 8000
+- takeScreenshot: f18_data_hub
+- tapOn: "Encrypted Backup.*"
+- extendedWaitUntil:
+    visible: "Lock it with a password"
+    timeout: 8000
+- takeScreenshot: f19_backup
+- back
+- tapOn: "Move to a New Phone.*"
+- extendedWaitUntil:
+    visible: "Phone to phone"
+    timeout: 8000
+- takeScreenshot: f20_move
+- back
+- scrollUntilVisible:
+    element: "Fortress Encryption.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: "Fortress Encryption.*"
+- extendedWaitUntil:
+    visible: "Seal every file"
+    timeout: 8000
+- takeScreenshot: f21_fortress
+- back
+- back
+- tapOn: "Library"
+- extendedWaitUntil:
+    visible: "Collections"
+    timeout: 8000
+- takeScreenshot: f22_library
+- tapOn: "Search things.*"
+- extendedWaitUntil:
+    visible: "Search inside your photos"
+    timeout: 8000
+- takeScreenshot: f23_search
+- hideKeyboard
+- back
+- tapOn: "Albums"
+- extendedWaitUntil:
+    visible: "Add"
+    timeout: 8000

@@ -20,26 +20,31 @@ appId: com.photoslocked.app
 - takeScreenshot: s82_browser
 - tapOn: "Settings"
 - extendedWaitUntil:
-    visible: "Change Passcode"
+    visible: "Passcode & Recovery"
     timeout: 8000
 - takeScreenshot: s83_settings
-- tapOn: "Decoy Vault"
+- tapOn: "Decoys & Vaults"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: s84_decoy
 - back
 - extendedWaitUntil:
-    visible: "Change Passcode"
+    visible: "Passcode & Recovery"
     timeout: 8000
-- tapOn: "Break-in Report"
+- tapOn: "Intruder Alert"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: s85_breakin
 - back
 - extendedWaitUntil:
+    visible: "Passcode & Recovery"
+    timeout: 8000
+# A switch, on and off (the row's text and the switch share a label), now
+# under Passcode & Recovery (1.2.0).
+- tapOn: "Passcode & Recovery"
+- extendedWaitUntil:
     visible: "Change Passcode"
     timeout: 8000
-# A switch, on and off (the row's text and the switch share a label).
 - tapOn:
     text: "Lock When Face-Down"
     index: 1
@@ -48,6 +53,10 @@ appId: com.photoslocked.app
     text: "Lock When Face-Down"
     index: 1
     optional: true
+- back
+- extendedWaitUntil:
+    visible: "Passcode & Recovery"
+    timeout: 8000
 - scrollUntilVisible:
     element: "Space Saver"
     direction: DOWN

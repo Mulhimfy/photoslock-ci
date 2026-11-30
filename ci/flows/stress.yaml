@@ -3,15 +3,15 @@ appId: com.photoslocked.app
 # Many screen changes in a row: a Settings page in and out, then tab hops, then the + menu.
 - tapOn: "Settings"
 - extendedWaitUntil:
-    visible: "Change Passcode"
+    visible: "Passcode & Recovery"
     timeout: 8000
 - repeat:
     times: 12
     commands:
-      - tapOn: "Break-in Report"
+      - tapOn: "Intruder Alert"
       - back
 - extendedWaitUntil:
-    visible: "Change Passcode"
+    visible: "Passcode & Recovery"
     timeout: 8000
 - repeat:
     times: 5

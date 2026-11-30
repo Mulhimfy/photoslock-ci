@@ -132,6 +132,10 @@ if flow relock relock.yaml; then res PASS "relaunch: lock screen keypad unlocks,
 if flow tour tour.yaml; then res PASS "tour: Library, Notes, Browser, Settings pages in and out"; else res FAIL "tour of the screens" "see maestro-tour.txt"; recover tour; fi
 alive || { res FAIL "app died during the tour"; recover tour-dead; }
 
+# 7b. 1.2.0: every new hub and feature screen in and out.
+if flow features features.yaml; then res PASS "1.2.0 tour: every new hub and feature screen opens"; else res FAIL "1.2.0 feature screens" "see maestro-features.txt"; recover features; fi
+alive || { res FAIL "app died during the 1.2.0 tour"; recover features-dead; }
+
 # 8. Share from the viewer: the system share sheet opens and the app survives it.
 if flow share share.yaml; then
   dump all_media > /dev/null

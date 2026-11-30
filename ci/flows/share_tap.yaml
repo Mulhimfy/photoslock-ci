@@ -1,11 +1,17 @@
 appId: com.photoslocked.app
 ---
-# In the viewer: Share opens the system share sheet.
+# In the viewer: Share opens the app's share sheet (1.2.0), and "Share the
+# original" the system one.
 - extendedWaitUntil:
     visible: "Share"
     timeout: 8000
 - takeScreenshot: s96_viewer
 - tapOn: "Share"
+- extendedWaitUntil:
+    visible: "Private Send"
+    timeout: 8000
+- takeScreenshot: s96b_app_share_sheet
+- tapOn: "Share the original"
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: s97_share_sheet
