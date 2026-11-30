@@ -1,0 +1,154 @@
+# PhotosLockKit (Android): the plain-Kotlin core (archive, sealed files,
+# watermark maths, metadata strippers, local transfer) compiled on a plain JVM
+# and checked against the Node reference (tool/plock_ref.mjs) both ways, and the
+# bundled 8-bit NSFW model against the float original.
+# Workflows only: source by read-only deploy key, every log is encrypted before
+# upload, so the run page shows only PASS / FAIL / INFO lines.
+name: kit-android-check
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Photos-lock branch
+        default: main
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Mulhimfy/Photos-lock
+          ref: ${{ inputs.ref }}
+          ssh-key: ${{ secrets.DEPLOY_KEY }}
+          persist-credentials: false
+          path: app
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 17
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check (log kept private)
+        run: |
+          O="$RUNNER_TEMP/out"; V="$RUNNER_TEMP/vec"; W="$RUNNER_TEMP/work"
+          mkdir -p "$O" "$W"
+          R="$O/results.txt"; : > "$R"
+          same() { if cmp -s "$2" "$3"; then echo "PASS $1" >> "$R"; else echo "FAIL $1" >> "$R"; fi; }
+          lines() { grep -E '^(PASS|FAIL) ' | grep -v '^PASS all' >> "$R"; }
+          cat > "$RUNNER_TEMP/nsfw_check.py" <<'PY'
+          import sys
+          import numpy as np
+          from PIL import Image
+          from ai_edge_litert.interpreter import Interpreter
+
+          q, f = sys.argv[1], sys.argv[2]
+          MEAN = np.array([103.939, 116.779, 123.68], dtype=np.float32)
+
+          def prep(img):
+              img = img.convert('RGB').resize((256, 256), Image.BILINEAR)
+              a = np.asarray(img, dtype=np.float32)[16:240, 16:240, ::-1] - MEAN
+              return np.ascontiguousarray(a[None])
+
+          def run(path, x):
+              it = Interpreter(model_path=path)
+              it.allocate_tensors()
+              i, o = it.get_input_details()[0], it.get_output_details()[0]
+              it.set_tensor(i['index'], x)
+              it.invoke()
+              return it.get_tensor(o['index'])[0], list(i['shape']), list(o['shape'])
+
+          rs = np.random.RandomState(1)
+          samples = [
+              ('gray', Image.new('RGB', (300, 200), (128, 128, 128))),
+              ('noise', Image.fromarray(rs.randint(0, 255, (240, 320, 3), dtype=np.uint8))),
+              ('skin tone', Image.new('RGB', (256, 256), (224, 172, 140))),
+          ] + [(p.rsplit('/', 1)[-1], Image.open(p)) for p in sys.argv[3:]]
+          worst = 0.0
+          for name, img in samples:
+              x = prep(img)
+              a, ishape, oshape = run(q, x)
+              b, _, _ = run(f, x)
+              worst = max(worst, abs(float(a[1]) - float(b[1])))
+              print(f'INFO nsfw {name}: 8-bit {a[1]:.4f}, float {b[1]:.4f}, in {ishape}, out {oshape}')
+          ok = worst < 0.05
+          print(('PASS' if ok else 'FAIL') + f' nsfw 8-bit model agrees with the float model (max diff {worst:.4f})')
+          PY
+          {
+            set -x
+            cd app
+            node tool/plock_ref.mjs vectors "$V"
+            curl -sSL -o "$RUNNER_TEMP/kc.zip" https://github.com/JetBrains/kotlin/releases/download/v2.1.20/kotlin-compiler-2.1.20.zip
+            unzip -q "$RUNNER_TEMP/kc.zip" -d "$RUNNER_TEMP"
+            K=modules/photoslock-kit/android/src/main/java/expo/modules/photoslockkit
+            if "$RUNNER_TEMP/kotlinc/bin/kotlinc" $K/MiniJson.kt $K/KitCore.kt $K/PixelMath.kt $K/MetaStrip.kt $K/TransferCore.kt \
+                modules/photoslock-kit/test/android/KitFormatCheck.kt -include-runtime -d "$RUNNER_TEMP/check.jar"; then
+              echo "PASS compile on a plain JVM" >> "$R"
+              J="java -Djava.awt.headless=true -cp $RUNNER_TEMP/check.jar KitFormatCheckKt"
+              $J check "$V" "$W" | tee "$O/check-main.txt" | grep -E '^(PASS|FAIL) ' >> "$R"
+              grep -q '^PASS all' "$O/check-main.txt" || echo "FAIL the kotlin check did not finish cleanly" >> "$R"
+              KEY=$(node -p "require('$V/expected.json').rawKeyB64")
+              # Node reads what Kotlin wrote.
+              for f in kt-password kt-random; do
+                if node tool/plock_ref.mjs read "$W/$f.plock" "correct horse" "$W/n-$f" > /dev/null; then
+                  for n in a.txt empty.bin big.bin; do same "node reads $f.plock: $n" "$W/n-$f/$n" "$W/src/$n"; done
+                else echo "FAIL node reads $f.plock" >> "$R"; fi
+              done
+              if node tool/plock_ref.mjs read "$W/kt-raw.plock" "raw:$KEY" "$W/n-raw" > /dev/null; then
+                for n in a.txt empty.bin big.bin; do same "node reads kt-raw.plock: $n" "$W/n-raw/$n" "$W/src/$n"; done
+              else echo "FAIL node reads kt-raw.plock" >> "$R"; fi
+              for n in big empty; do
+                if node tool/plock_ref.mjs open "$W/kt-$n.plkf" "$W/n-$n.bin" "$KEY"; then same "node opens kotlin-sealed $n" "$W/n-$n.bin" "$W/src/$n.bin"
+                else echo "FAIL node opens kotlin-sealed $n" >> "$R"; fi
+              done
+              # Kotlin reads what Node wrote (random nonce prefix and salt, 310000 rounds).
+              node tool/plock_ref.mjs write "$W/node-pw.plock" "correct horse" '{"m":1}' "$W/src/a.txt" "$W/src/empty.bin" "$W/src/big.bin"
+              $J readcheck "$W/node-pw.plock" "correct horse" "$W/src" "$W/k-pw" | lines
+              node tool/plock_ref.mjs write "$W/node-raw.plock" "raw:$KEY" '{"m":1}' "$W/src/a.txt" "$W/src/empty.bin" "$W/src/big.bin"
+              $J readcheck "$W/node-raw.plock" "raw:$KEY" "$W/src" "$W/k-raw" | lines
+              node tool/plock_ref.mjs seal "$W/src/big.bin" "$W/node-big.plkf" "$KEY"
+              $J opencheck "$W/node-big.plkf" "$KEY" "$W/src/big.bin" | lines
+              node tool/plock_ref.mjs seal "$W/src/empty.bin" "$W/node-empty.plkf" "$KEY"
+              $J opencheck "$W/node-empty.plkf" "$KEY" "$W/src/empty.bin" | lines
+            else
+              echo "FAIL compile on a plain JVM (see the sealed log)" >> "$R"
+            fi
+            # The bundled model against the float original, same preprocessing as the Kotlin code.
+            python -m pip install -q ai-edge-litert==1.4.0 numpy pillow
+            curl -sSL -o "$RUNNER_TEMP/nsfw-float.tflite" https://raw.githubusercontent.com/devzwy/open_nsfw_android/master/data/nsfw.tflite
+            for s in dress bikini; do
+              curl -sSL -o "$RUNNER_TEMP/$s.jpeg" "https://raw.githubusercontent.com/hoyaaaa/nsfw_detector_flutter/main/example/assets/$s.jpeg"
+            done
+            python -I "$RUNNER_TEMP/nsfw_check.py" modules/photoslock-kit/android/src/main/assets/photoslockkit_open_nsfw.tflite \
+              "$RUNNER_TEMP/nsfw-float.tflite" "$RUNNER_TEMP/dress.jpeg" "$RUNNER_TEMP/bikini.jpeg" > "$O/nsfw.txt" 2>&1
+            grep -E '^(PASS|FAIL|INFO) ' "$O/nsfw.txt" >> "$R" || echo "FAIL nsfw model check did not run" >> "$R"
+            git rev-parse --short HEAD > "$O/commit.txt"
+            set +x
+          } > "$O/check.log" 2>&1
+          grep -E '^(PASS|FAIL|INFO) ' "$R" >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '^FAIL' "$R" || ! grep -q '^PASS compile' "$R"; then echo 1 > "$RUNNER_TEMP/verdict"; else echo 0 > "$RUNNER_TEMP/verdict"; fi
+          echo "$(grep -c '^PASS' "$R") passed, $(grep -c '^FAIL' "$R") failed"
+      - name: Seal
+        if: always()
+        env:
+          ARTIFACT_KEY: ${{ secrets.ARTIFACT_KEY }}
+        run: |
+          mkdir -p sealed "$RUNNER_TEMP/out"
+          tar czf "$RUNNER_TEMP/out.tgz" -C "$RUNNER_TEMP" out
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ARTIFACT_KEY -in "$RUNNER_TEMP/out.tgz" -out sealed/out.tgz.sealed
+          rm -rf "$RUNNER_TEMP/out" "$RUNNER_TEMP/out.tgz" "$RUNNER_TEMP/work" "$RUNNER_TEMP/vec" app
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sealed
+          path: sealed/out.tgz.sealed
+          retention-days: 2
+      - name: Verdict
+        run: exit "$(cat "$RUNNER_TEMP/verdict" 2>/dev/null || echo 1)"
