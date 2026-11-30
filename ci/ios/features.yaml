@@ -75,7 +75,7 @@ appId: com.photo-locked.app
 - tapOn: "Back"
 - tapOn: ".*Decoys & Vaults.*"
 - extendedWaitUntil:
-    visible: ".*If someone makes you open it.*"
+    visible: ".*Forced to open it.*"
     timeout: 8000
 - takeScreenshot: if08_decoys
 - scrollUntilVisible:
