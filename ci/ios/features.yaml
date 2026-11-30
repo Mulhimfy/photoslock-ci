@@ -19,6 +19,20 @@ appId: com.photo-locked.app
     visible: ".*Passcode & Recovery.*"
     timeout: 8000
 - takeScreenshot: if01_settings
+# Screenshots are blocked by default (they come out black): off for this run.
+- scrollUntilVisible:
+    element: ".*Block Screenshots.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn:
+    text: ".*Block Screenshots.*"
+    index: 1
+    optional: true
+- scrollUntilVisible:
+    element: ".*Passcode & Recovery.*"
+    direction: UP
+    timeout: 8000
+- takeScreenshot: if01b_settings_visible
 - tapOn: ".*Passcode & Recovery.*"
 - extendedWaitUntil:
     visible: ".*Change Passcode.*"
@@ -176,7 +190,7 @@ appId: com.photo-locked.app
     visible: ".*Collections.*"
     timeout: 8000
 - takeScreenshot: if22_library
-- tapOn: ".*Search things.*"
+- tapOn: "Search"
 - extendedWaitUntil:
     visible: ".*Search inside your photos.*"
     timeout: 8000

@@ -162,7 +162,7 @@ appId: com.photoslocked.app
     visible: "Collections"
     timeout: 8000
 - takeScreenshot: f22_library
-- tapOn: "Search things.*"
+- tapOn: "Search"
 - extendedWaitUntil:
     visible: "Search inside your photos"
     timeout: 8000
