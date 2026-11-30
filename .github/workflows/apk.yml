@@ -41,7 +41,11 @@ jobs:
               a.expo.updates = { ...a.expo.updates, checkAutomatically: "NEVER" };
               fs.writeFileSync("app.json", JSON.stringify(a, null, 2));'
             npx expo prebuild --platform android --no-install
-            echo "org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=2g" >> android/gradle.properties
+            # The memory line replaces Expo's own (2 GB) on a line of its own: the
+            # file has no final newline, so a plain append was glued onto the last property.
+            sed -i '/^org.gradle.jvmargs=/d' android/gradle.properties
+            printf '\norg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=2g -XX:+UseParallelGC\n' >> android/gradle.properties
+            grep -n "jvmargs" android/gradle.properties
             echo 'gradle.taskGraph.whenReady { g -> g.allTasks.findAll { it.name.startsWith("lintVital") }.each { it.enabled = false } }' > "$RUNNER_TEMP/nolint.gradle"
             (cd android && ./gradlew -I "$RUNNER_TEMP/nolint.gradle" assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon -q)
           } > "$RUNNER_TEMP/out/build.log" 2>&1
