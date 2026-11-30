@@ -1,0 +1,177 @@
+appId: com.photo-locked.app
+---
+# 1.2.0 on iOS: every new hub and feature screen opens and comes back (the
+# header's Back; iOS has no system back). iOS reads a row with its state
+# ("Intruder Alert, Off"), so every target is a pattern.
+- tapOn: ".*Settings.*"
+- extendedWaitUntil:
+    visible: ".*Passcode & Recovery.*"
+    timeout: 8000
+- takeScreenshot: if01_settings
+- tapOn: ".*Passcode & Recovery.*"
+- extendedWaitUntil:
+    visible: ".*Change Passcode.*"
+    timeout: 8000
+- takeScreenshot: if02_passcode_hub
+- tapOn: ".*Recovery Key.*"
+- extendedWaitUntil:
+    visible: ".*Make My Key.*"
+    timeout: 8000
+- takeScreenshot: if03_recovery_key
+- tapOn: ".*Make My Key.*"
+- extendedWaitUntil:
+    visible: ".*I Saved It.*"
+    timeout: 8000
+- takeScreenshot: if04_key_shown
+# Back from the shown key returns to the key screen first, then out twice.
+- tapOn: "Back"
+- tapOn: "Back"
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: ".*Lock Screen.*"
+    timeout: 8000
+- tapOn: ".*Lock Screen.*"
+- extendedWaitUntil:
+    visible: ".*What a stranger sees.*"
+    timeout: 8000
+- takeScreenshot: if05_lock_style
+- tapOn: "Back"
+- tapOn: ".*Intruder Alert.*"
+- extendedWaitUntil:
+    visible: ".*Know who tried.*"
+    timeout: 8000
+- takeScreenshot: if06_intruder
+- tapOn: ".*Guard Mode.*"
+- extendedWaitUntil:
+    visible: ".*Arm Guard.*"
+    timeout: 8000
+- takeScreenshot: if07_guard
+- tapOn: "Back"
+- tapOn: "Back"
+- tapOn: ".*Decoys & Vaults.*"
+- extendedWaitUntil:
+    visible: ".*If someone makes you open it.*"
+    timeout: 8000
+- takeScreenshot: if08_decoys
+- scrollUntilVisible:
+    element: ".*More Vaults.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: ".*More Vaults.*"
+- extendedWaitUntil:
+    visible: ".*Add a Vault.*"
+    timeout: 8000
+- takeScreenshot: if09_vaults
+- tapOn: "Back"
+- tapOn: "Back"
+- tapOn: ".*Time & Place.*"
+- extendedWaitUntil:
+    visible: ".*Private by place and time.*"
+    timeout: 8000
+- takeScreenshot: if10_time_place
+- tapOn: ".*Away Mode.*"
+- extendedWaitUntil:
+    visible: ".*Set Home Here.*"
+    timeout: 8000
+- takeScreenshot: if11_away
+- tapOn: "Back"
+- scrollUntilVisible:
+    element: ".*Dead-Man Switch.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: ".*Dead-Man Switch.*"
+- extendedWaitUntil:
+    visible: ".*If you stop opening it.*"
+    timeout: 8000
+- takeScreenshot: if12_deadman
+- tapOn: "Back"
+- tapOn: "Back"
+- scrollUntilVisible:
+    element: ".*Privacy Tools.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: ".*Privacy Tools.*"
+- extendedWaitUntil:
+    visible: ".*Private beyond the vault.*"
+    timeout: 8000
+- takeScreenshot: if13_privacy_tools
+- tapOn: ".*Copy Hunter.*"
+- extendedWaitUntil:
+    visible: ".*Find every copy.*"
+    timeout: 8000
+- takeScreenshot: if14_copy_hunter
+- tapOn: "Back"
+- tapOn: ".*Trash Sweep.*"
+- extendedWaitUntil:
+    visible: ".*Empty Recently Deleted.*"
+    timeout: 8000
+- takeScreenshot: if15_trash_sweep
+- tapOn: "Back"
+- scrollUntilVisible:
+    element: ".*Sensitive Sweep.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: ".*Sensitive Sweep.*"
+- extendedWaitUntil:
+    visible: ".*Find what you should hide.*"
+    timeout: 8000
+- takeScreenshot: if16_sensitive_sweep
+- tapOn: "Back"
+- scrollUntilVisible:
+    element: ".*Leak Check.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: ".*Leak Check.*"
+- extendedWaitUntil:
+    visible: ".*Pick the Copy.*"
+    timeout: 8000
+- takeScreenshot: if17_leak_check
+- tapOn: "Back"
+- tapOn: "Back"
+- scrollUntilVisible:
+    element: ".*Backup & Move.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: ".*Backup & Move.*"
+- extendedWaitUntil:
+    visible: ".*Your vault, never lost.*"
+    timeout: 8000
+- takeScreenshot: if18_data_hub
+- tapOn: ".*Encrypted Backup.*"
+- extendedWaitUntil:
+    visible: ".*Lock it with a password.*"
+    timeout: 8000
+- takeScreenshot: if19_backup
+- tapOn: "Back"
+- tapOn: ".*Move to a New Phone.*"
+- extendedWaitUntil:
+    visible: ".*Phone to phone.*"
+    timeout: 8000
+- takeScreenshot: if20_move
+- tapOn: "Back"
+- scrollUntilVisible:
+    element: ".*Fortress Encryption.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: ".*Fortress Encryption.*"
+- extendedWaitUntil:
+    visible: ".*Seal every file.*"
+    timeout: 8000
+- takeScreenshot: if21_fortress
+- tapOn: "Back"
+- tapOn: "Back"
+- tapOn: ".*Library.*"
+- extendedWaitUntil:
+    visible: ".*Collections.*"
+    timeout: 8000
+- takeScreenshot: if22_library
+- tapOn: ".*Search things.*"
+- extendedWaitUntil:
+    visible: ".*Search inside your photos.*"
+    timeout: 8000
+- takeScreenshot: if23_search
+- tapOn: "Back"
+- tapOn: ".*Albums.*"
+- extendedWaitUntil:
+    visible: ".*Add.*"
+    timeout: 8000
