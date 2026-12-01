@@ -135,16 +135,7 @@ appId: com.photo-locked.app
     timeout: 8000
 - takeScreenshot: if15_trash_sweep
 - tapOn: "Back"
-- scrollUntilVisible:
-    element: ".*Sensitive Sweep.*"
-    direction: DOWN
-    timeout: 8000
-- tapOn: ".*Sensitive Sweep.*"
-- extendedWaitUntil:
-    visible: ".*Find what you should hide.*"
-    timeout: 8000
-- takeScreenshot: if16_sensitive_sweep
-- tapOn: "Back"
+# Sensitive Sweep is off in 1.2.0 (SENSITIVE_SWEEP), next update.
 - scrollUntilVisible:
     element: ".*Leak Check.*"
     direction: DOWN
