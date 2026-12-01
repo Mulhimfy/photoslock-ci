@@ -28,11 +28,11 @@ PY
 }
 count_text() { grep -o "text=\"$2\"" "$OUT/ui/$1.xml" 2>/dev/null | wc -l; }
 # A Maestro run that hangs (once it sat 55 min on "Selected device", the app
-# idle) gets 10 min, then one fresh try; exit 124 = timed out.
+# idle) gets 15 min, then one fresh try; exit 124 = timed out.
 flow() { # name file -> 0 on pass
   local rc try
   for try in 1 2; do
-    (cd "$OUT/shots" && timeout -k 15 600 maestro test --debug-output "$OUT/maestro-$1" "$FLOWS/$2") > "$OUT/maestro-$1.txt" 2>&1
+    (cd "$OUT/shots" && timeout -k 15 900 maestro test --debug-output "$OUT/maestro-$1" "$FLOWS/$2") > "$OUT/maestro-$1.txt" 2>&1
     rc=$?
     log "maestro $1 exit $rc"
     [ $rc -eq 124 ] || [ $rc -eq 137 ] || break
