@@ -20,11 +20,12 @@ appId: com.photo-locked.app
     timeout: 8000
 - takeScreenshot: if01_settings
 # Screenshots are blocked by default (they come out black): off for this run.
+# Scrolled to a row further down, not centred: since round 3 Settings is
+# short enough that a centred scroll could run past the row.
 - scrollUntilVisible:
-    element: ".*Block Screenshots.*"
+    element: ".*Recently Deleted.*"
     direction: DOWN
     timeout: 8000
-    centerElement: true
 - tapOn:
     text: ".*Block Screenshots.*"
     index: 1
@@ -33,7 +34,6 @@ appId: com.photo-locked.app
     element: ".*Passcode & Recovery.*"
     direction: UP
     timeout: 8000
-    centerElement: true
 - takeScreenshot: if01b_settings_visible
 - tapOn: ".*Passcode & Recovery.*"
 - extendedWaitUntil:
@@ -113,11 +113,12 @@ appId: com.photo-locked.app
 - takeScreenshot: if12_deadman
 - tapOn: "Back"
 - tapOn: "Back"
+# Scrolled to a row further down, not centred: since round 3 Settings is
+# short enough that a centred scroll could run past the row.
 - scrollUntilVisible:
-    element: ".*Privacy Tools.*"
+    element: ".*Recently Deleted.*"
     direction: DOWN
     timeout: 8000
-    centerElement: true
 - tapOn: ".*Privacy Tools.*"
 - extendedWaitUntil:
     visible: ".*Private beyond the vault.*"
@@ -147,11 +148,12 @@ appId: com.photo-locked.app
 - takeScreenshot: if17_leak_check
 - tapOn: "Back"
 - tapOn: "Back"
+# Scrolled to a row further down, not centred: since round 3 Settings is
+# short enough that a centred scroll could run past the row.
 - scrollUntilVisible:
-    element: ".*Backup & Move.*"
+    element: ".*Recently Deleted.*"
     direction: DOWN
     timeout: 8000
-    centerElement: true
 - tapOn: ".*Backup & Move.*"
 - extendedWaitUntil:
     visible: ".*Your vault, never lost.*"

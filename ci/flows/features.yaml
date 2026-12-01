@@ -83,11 +83,12 @@ appId: com.photoslocked.app
 - takeScreenshot: f12_deadman
 - back
 - back
+# Scrolled to a row further down, not centred: since round 3 Settings is
+# short enough that a centred scroll could run past the row.
 - scrollUntilVisible:
-    element: "Privacy Tools.*"
+    element: "Recently Deleted.*"
     direction: DOWN
     timeout: 8000
-    centerElement: true
 - tapOn: "Privacy Tools.*"
 - extendedWaitUntil:
     visible: "Private beyond the vault"
@@ -117,11 +118,12 @@ appId: com.photoslocked.app
 - takeScreenshot: f17_leak_check
 - back
 - back
+# Scrolled to a row further down, not centred: since round 3 Settings is
+# short enough that a centred scroll could run past the row.
 - scrollUntilVisible:
-    element: "Backup & Move.*"
+    element: "Recently Deleted.*"
     direction: DOWN
     timeout: 8000
-    centerElement: true
 - tapOn: "Backup & Move.*"
 - extendedWaitUntil:
     visible: "Your vault, never lost"

@@ -26,7 +26,6 @@ appId: com.photoslocked.app
     element: "Intruder Alert"
     direction: DOWN
     timeout: 8000
-    centerElement: true
 - tapOn: "Intruder Alert"
 - extendedWaitUntil:
     visible: "Know who tried"
@@ -54,7 +53,6 @@ appId: com.photoslocked.app
     element: "Lock Screen"
     direction: UP
     timeout: 8000
-    centerElement: true
 - tapOn: "Lock Screen"
 - extendedWaitUntil:
     visible: "What a stranger sees"
