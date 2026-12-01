@@ -26,10 +26,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          # npm's download cache only (public packages), never node_modules.
+          cache: npm
+          cache-dependency-path: app/package-lock.json
       - uses: actions/setup-java@v4
         with:
           distribution: zulu
           java-version: 17
+      # Gradle's downloads (wrapper, dependency jars) kept between runs: faster,
+      # and no more Maven Central 429s. Only public artifacts are cached; the
+      # Gradle build cache stays off, so none of the app's own outputs are.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          add-job-summary: never
       - name: Build (log kept private)
         run: |
           mkdir -p "$RUNNER_TEMP/out"

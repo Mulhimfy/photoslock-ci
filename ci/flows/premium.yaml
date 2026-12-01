@@ -1,55 +1,76 @@
 appId: com.photoslocked.app
 ---
-# 1.2.0 Premium: the spark at the top right of Settings opens the showcase,
-# every section is there, "Start Exploring" closes it; the Settings banner
-# opens it too; Library has the same spark.
+# 1.2.0 Premium. The spark at the top right of Settings opens the paywall:
+# the tools in a row you swipe, the gifts under it, one button. A locked
+# switch (Crash Screen) opens it on that feature; "Unlock Premium" (the test
+# build unlocks for free) turns Premium on and goes back to the feature;
+# "End Premium (test)" ends it, and the kept gifts are said to stay.
 - tapOn: "Settings"
 - extendedWaitUntil:
-    visible: "Photos Lock Premium"
+    visible: ".*Photos Lock Premium.*"
     timeout: 8000
-- takeScreenshot: p01_settings_banner
+- takeScreenshot: p01_settings_line
 - tapOn: "Premium features"
 - extendedWaitUntil:
     visible: "Beyond locked"
     timeout: 8000
 - waitForAnimationToEnd:
     timeout: 4000
-- takeScreenshot: p02_showcase_top
+- takeScreenshot: p02_paywall
+- extendedWaitUntil:
+    visible: "PLUS 3 GIFTS"
+    timeout: 8000
+- swipe:
+    direction: LEFT
+    duration: 400
+- swipe:
+    direction: LEFT
+    duration: 400
+- takeScreenshot: p03_paywall_swiped
+- tapOn: "Close"
+# A locked feature: the paywall opens on it.
 - scrollUntilVisible:
-    element: "PRIVATE BY TIME"
+    element: "Lock Screen"
     direction: DOWN
-    timeout: 30000
-- takeScreenshot: p03_showcase_mid
-- scrollUntilVisible:
-    element: "NEVER LOSE IT"
-    direction: DOWN
-    timeout: 30000
-- scroll
-- takeScreenshot: p04_showcase_end
-- scrollUntilVisible:
-    element: "LEAVE NO TRACE"
-    direction: UP
-    timeout: 30000
-- tapOn: "Copy Hunter"
-- extendedWaitUntil:
-    visible: "Find every copy"
     timeout: 8000
+    centerElement: true
+- tapOn: "Lock Screen"
+- extendedWaitUntil:
+    visible: "What a stranger sees"
+    timeout: 8000
+- takeScreenshot: p04_lock_styles
+- tapOn: "Crash Screen"
+- extendedWaitUntil:
+    visible: "YOU PICKED THIS"
+    timeout: 8000
+- assertVisible: "Unlock"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p05_paywall_crash
+- tapOn: "Unlock Premium"
+# Back on the feature by itself, now open.
+- extendedWaitUntil:
+    visible: "What a stranger sees"
+    timeout: 10000
+- takeScreenshot: p06_unlocked_back
+- tapOn: "Aurora Keypad"
+- takeScreenshot: p07_aurora_keypad_on
+- tapOn: "Aurora Keypad"
 - back
+- tapOn: "Premium features"
 - extendedWaitUntil:
-    visible: "Start Exploring"
+    visible: "You’re Premium"
     timeout: 8000
-- tapOn: "Start Exploring"
+- takeScreenshot: p08_paywall_active
+- tapOn: "End Premium \\(test\\)"
 - extendedWaitUntil:
-    visible: "Photos Lock Premium"
+    visible: "Welcome back"
     timeout: 8000
-- tapOn: "Photos Lock Premium"
-- extendedWaitUntil:
-    visible: "Beyond locked"
-    timeout: 8000
-- back
+- takeScreenshot: p09_paywall_ended
+- tapOn: "Close"
 - tapOn: "Library"
 - extendedWaitUntil:
     visible: "Premium features"
     timeout: 8000
-- takeScreenshot: p05_library_spark
+- takeScreenshot: p10_library_spark
 - tapOn: "Albums"

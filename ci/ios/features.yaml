@@ -195,30 +195,37 @@ appId: com.photo-locked.app
 - extendedWaitUntil:
     visible: ".*Add.*"
     timeout: 8000
-# Premium: the spark at the top right of Settings opens the showcase.
+# Premium: the spark at the top right of Settings opens the paywall; the
+# test build unlocks for free and can end it again.
 - tapOn: ".*Settings.*"
 - extendedWaitUntil:
     visible: ".*Photos Lock Premium.*"
     timeout: 8000
-- takeScreenshot: if24_settings_banner
+- takeScreenshot: if24_settings_line
 - tapOn: "Premium features"
 - extendedWaitUntil:
     visible: ".*Beyond locked.*"
     timeout: 8000
 - waitForAnimationToEnd:
     timeout: 4000
-- takeScreenshot: if25_showcase_top
-- scrollUntilVisible:
-    element: ".*PRIVATE BY TIME.*"
-    direction: DOWN
-    timeout: 20000
-- scrollUntilVisible:
-    element: ".*NEVER LOSE IT.*"
-    direction: DOWN
-    timeout: 20000
-- scroll
-- takeScreenshot: if26_showcase_end
-- tapOn: ".*Start Exploring.*"
+- takeScreenshot: if25_paywall
+- swipe:
+    direction: LEFT
+    duration: 400
+- takeScreenshot: if26_paywall_swiped
+- tapOn: ".*Unlock Premium.*"
+- extendedWaitUntil:
+    visible: ".*End Premium.*"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: if27_paywall_active
+- tapOn: ".*End Premium.*"
+- extendedWaitUntil:
+    visible: ".*Welcome back.*"
+    timeout: 8000
+- takeScreenshot: if28_paywall_ended
+- tapOn: "Close"
 - extendedWaitUntil:
     visible: ".*Photos Lock Premium.*"
     timeout: 8000

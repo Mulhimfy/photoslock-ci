@@ -142,7 +142,7 @@ alive || { res FAIL "app died during the tour"; recover tour-dead; }
 # 7b. 1.2.0: every new hub and feature screen in and out.
 if flow features features.yaml; then res PASS "1.2.0 tour: every new hub and feature screen opens"; else res FAIL "1.2.0 feature screens" "see maestro-features.txt"; recover features; fi
 alive || { res FAIL "app died during the 1.2.0 tour"; recover features-dead; }
-if flow premium premium.yaml; then res PASS "Premium showcase opens from the spark and the banner, closes"; else res FAIL "Premium showcase" "see maestro-premium.txt"; recover premium; fi
+if flow premium premium.yaml; then res PASS "Premium: paywall from the spark; a locked switch opens it on the feature; unlock, end (kept gifts)"; else res FAIL "Premium paywall and locks" "see maestro-premium.txt"; recover premium; fi
 
 # 8. Share from the viewer: the system share sheet opens and the app survives it.
 if flow share share.yaml; then
@@ -174,7 +174,7 @@ alive || { res FAIL "app died during the stress"; recover stress-dead; }
 # 10. The lock screen: a wrong passcode, then five relaunches with the four
 #     digits tapped as fast as adb can (a spring still running under each digit).
 if flow wrongpin wrongpin.yaml; then res PASS "wrong passcode shakes, right one unlocks"; else res FAIL "wrong passcode flow" "see maestro-wrongpin.txt"; fi
-if flow calc calc.yaml; then res PASS "Intruder Alert asks (app dialog, then system); calculator opens on the first 1234=" ; else res FAIL "Intruder asks / calculator first try" "see maestro-calc.txt"; recover calc; fi
+if flow calc calc.yaml; then res PASS "Intruder Location (gift) opens the paywall; calculator opens on the first 1234=" ; else res FAIL "Intruder gift lock / calculator first try" "see maestro-calc.txt"; recover calc; fi
 fast_ok=0
 for i in 1 2 3 4 5; do
   if flow "lockwait$i" lockwait.yaml; then
@@ -194,8 +194,8 @@ fi # CHECKS=all, sections 2 to 10
 
 # The quick round also runs the 1.2.0 checks (they are inside the full run above).
 if [ "${CHECKS:-all}" != all ]; then
-  if flow premium premium.yaml; then res PASS "Premium showcase opens from the spark and the banner, closes"; else res FAIL "Premium showcase" "see maestro-premium.txt"; recover premium; fi
-  if flow calc calc.yaml; then res PASS "Intruder Alert asks (app dialog, then system); calculator opens on the first 1234=" ; else res FAIL "Intruder asks / calculator first try" "see maestro-calc.txt"; recover calc; fi
+  if flow premium premium.yaml; then res PASS "Premium: paywall from the spark; a locked switch opens it on the feature; unlock, end (kept gifts)"; else res FAIL "Premium paywall and locks" "see maestro-premium.txt"; recover premium; fi
+  if flow calc calc.yaml; then res PASS "Intruder Location (gift) opens the paywall; calculator opens on the first 1234=" ; else res FAIL "Intruder gift lock / calculator first try" "see maestro-calc.txt"; recover calc; fi
 fi
 
 # 10b. Fullscreen video (Photos-lock OPEN.md B6). Back from fullscreen after the

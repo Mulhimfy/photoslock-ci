@@ -1,12 +1,11 @@
 appId: com.photoslocked.app
 ---
-# Intruder Alert asks for the camera and the location when it is turned on
-# (the app's own dialog first, then the system's), never on the lock screen.
-# Then the calculator lock, with that hidden camera arming on the first key,
-# opens on the FIRST "1234 =" (it used to drop a digit and need a second try).
-# Maestro grants every permission at launch: relaunch with the location
-# taken away (Maestro's deny is a lasting one, so the app offers Settings),
-# the camera kept so the hidden camera arms on the calculator.
+# Intruder Alert asks only for the camera when it is turned on (never on the
+# lock screen); the place is Intruder Location, a Premium gift, whose switch
+# opens the paywall on it. Then the calculator lock, with the hidden camera
+# arming on the first key, opens on the FIRST "1234 =" (it used to drop a
+# digit and need a second try). Maestro grants every permission at launch:
+# relaunch with the camera kept so the hidden camera arms on the calculator.
 - launchApp:
     stopApp: true
     permissions:
@@ -34,14 +33,22 @@ appId: com.photoslocked.app
     timeout: 8000
 - tapOn: "Catch Wrong Passcodes"
 - extendedWaitUntil:
-    visible: "Allow Location|Turn On Location"
-    timeout: 8000
-- takeScreenshot: c01_app_asks_location
-- tapOn: "Not Now"
-- extendedWaitUntil:
     visible: "Capture"
     timeout: 8000
 - takeScreenshot: c03_intruder_on
+# Intruder Location is a Premium gift (not kept after Premium ends, and the
+# premium flow ended it): its switch opens the paywall on it.
+- tapOn: "Intruder Location"
+- extendedWaitUntil:
+    visible: "A gift with Premium"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: c01_paywall_gift
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Capture"
+    timeout: 8000
 - back
 - scrollUntilVisible:
     element: "Lock Screen"
