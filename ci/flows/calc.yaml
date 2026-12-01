@@ -4,12 +4,13 @@ appId: com.photoslocked.app
 # (the app's own dialog first, then the system's), never on the lock screen.
 # Then the calculator lock, with that hidden camera arming on the first key,
 # opens on the FIRST "1234 =" (it used to drop a digit and need a second try).
-# Maestro grants every permission at launch: relaunch with camera and
-# location taken away, so the app has to ask.
+# Maestro grants every permission at launch: relaunch with the location
+# taken away (Maestro's deny is a lasting one, so the app offers Settings),
+# the camera kept so the hidden camera arms on the calculator.
 - launchApp:
     stopApp: true
     permissions:
-      camera: deny
+      camera: allow
       location: deny
 - extendedWaitUntil:
     visible: "Enter Passcode|Enter your passcode|Unlock"
@@ -33,25 +34,10 @@ appId: com.photoslocked.app
     timeout: 8000
 - tapOn: "Catch Wrong Passcodes"
 - extendedWaitUntil:
-    visible: "Allow Camera"
+    visible: "Allow Location|Turn On Location"
     timeout: 8000
-- takeScreenshot: c01_app_asks_camera
-- tapOn: "Allow"
-- runFlow:
-    when:
-      visible: "While using the app"
-    commands:
-      - tapOn: "While using the app"
-- extendedWaitUntil:
-    visible: "Allow Location"
-    timeout: 8000
-- takeScreenshot: c02_app_asks_location
-- tapOn: "Allow"
-- runFlow:
-    when:
-      visible: "While using the app"
-    commands:
-      - tapOn: "While using the app"
+- takeScreenshot: c01_app_asks_location
+- tapOn: "Not Now"
 - extendedWaitUntil:
     visible: "Capture"
     timeout: 8000

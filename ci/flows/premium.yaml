@@ -16,18 +16,21 @@ appId: com.photoslocked.app
     timeout: 4000
 - takeScreenshot: p02_showcase_top
 - scrollUntilVisible:
-    element: "Copy Hunter.*"
+    element: "PRIVATE BY TIME"
     direction: DOWN
     timeout: 10000
-    centerElement: true
 - takeScreenshot: p03_showcase_mid
 - scrollUntilVisible:
-    element: "Fortress Encryption.*"
+    element: "NEVER LOSE IT"
     direction: DOWN
     timeout: 10000
-    centerElement: true
+- scroll
 - takeScreenshot: p04_showcase_end
-- tapOn: "Copy Hunter.*"
+- scrollUntilVisible:
+    element: "LEAVE NO TRACE"
+    direction: UP
+    timeout: 10000
+- tapOn: "Copy Hunter"
 - extendedWaitUntil:
     visible: "Find every copy"
     timeout: 8000

@@ -84,7 +84,6 @@ appId: com.photo-locked.app
     element: ".*Living Decoy.*"
     direction: DOWN
     timeout: 8000
-    centerElement: true
 - tapOn: ".*Living Decoy.*"
 - extendedWaitUntil:
     visible: ".*Add Photos.*"
@@ -107,7 +106,6 @@ appId: com.photo-locked.app
     element: ".*Dead-Man Switch.*"
     direction: DOWN
     timeout: 8000
-    centerElement: true
 - tapOn: ".*Dead-Man Switch.*"
 - extendedWaitUntil:
     visible: ".*If you stop opening it.*"
@@ -141,7 +139,6 @@ appId: com.photo-locked.app
     element: ".*Sensitive Sweep.*"
     direction: DOWN
     timeout: 8000
-    centerElement: true
 - tapOn: ".*Sensitive Sweep.*"
 - extendedWaitUntil:
     visible: ".*Find what you should hide.*"
@@ -152,7 +149,6 @@ appId: com.photo-locked.app
     element: ".*Leak Check.*"
     direction: DOWN
     timeout: 8000
-    centerElement: true
 - tapOn: ".*Leak Check.*"
 - extendedWaitUntil:
     visible: ".*Pick the Copy.*"
@@ -186,7 +182,6 @@ appId: com.photo-locked.app
     element: ".*Fortress Encryption.*"
     direction: DOWN
     timeout: 8000
-    centerElement: true
 - tapOn: ".*Fortress Encryption.*"
 - extendedWaitUntil:
     visible: ".*Seal every file.*"
@@ -226,7 +221,6 @@ appId: com.photo-locked.app
     element: ".*Fortress Encryption.*"
     direction: DOWN
     timeout: 10000
-    centerElement: true
 - takeScreenshot: if26_showcase_end
 - tapOn: ".*Start Exploring.*"
 - extendedWaitUntil:
