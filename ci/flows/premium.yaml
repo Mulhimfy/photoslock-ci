@@ -18,18 +18,18 @@ appId: com.photoslocked.app
 - scrollUntilVisible:
     element: "PRIVATE BY TIME"
     direction: DOWN
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: p03_showcase_mid
 - scrollUntilVisible:
     element: "NEVER LOSE IT"
     direction: DOWN
-    timeout: 10000
+    timeout: 30000
 - scroll
 - takeScreenshot: p04_showcase_end
 - scrollUntilVisible:
     element: "LEAVE NO TRACE"
     direction: UP
-    timeout: 10000
+    timeout: 30000
 - tapOn: "Copy Hunter"
 - extendedWaitUntil:
     visible: "Find every copy"

@@ -65,7 +65,7 @@ sleep 3
 adb shell content query --uri content://media/external/images/media --projection _display_name 2>/dev/null | grep -q pl_test_1 \
   && log "test picture indexed" || log "test picture NOT indexed"
 
-# CHECKS=new (the workflow's `checks` input) runs only the first run, 10b, 10c
+# CHECKS=new (the workflow's `checks` input) runs only the first run, Premium, calc, 10b, 10c
 # and the logcat checks: a quicker round while a new check is made to work.
 if [ "${CHECKS:-all}" = all ]; then
 
@@ -191,6 +191,12 @@ done
 [ $fast_ok = 5 ] && res PASS "5 relaunches with fast passcode taps all unlock" || res FAIL "fast passcode taps unlocked $fast_ok/5"
 
 fi # CHECKS=all, sections 2 to 10
+
+# The quick round also runs the 1.2.0 checks (they are inside the full run above).
+if [ "${CHECKS:-all}" != all ]; then
+  if flow premium premium.yaml; then res PASS "Premium showcase opens from the spark and the banner, closes"; else res FAIL "Premium showcase" "see maestro-premium.txt"; recover premium; fi
+  if flow calc calc.yaml; then res PASS "Intruder Alert asks (app dialog, then system); calculator opens on the first 1234=" ; else res FAIL "Intruder asks / calculator first try" "see maestro-calc.txt"; recover calc; fi
+fi
 
 # 10b. Fullscreen video (Photos-lock OPEN.md B6). Back from fullscreen after the
 #      5 s grace keeps the vault open; Home from fullscreen closes the player,
