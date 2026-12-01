@@ -21,11 +21,12 @@ appId: com.photo-locked.app
 - takeScreenshot: if01_settings
 # Screenshots are blocked by default (they come out black): off for this run.
 # Scrolled to a row further down, not centred: since round 3 Settings is
-# short enough that a centred scroll could run past the row.
+# short enough that a centred scroll could run past the row. 20 s: the
+# iOS driver waits for the aurora glide to settle before each look.
 - scrollUntilVisible:
     element: ".*Recently Deleted.*"
     direction: DOWN
-    timeout: 8000
+    timeout: 20000
 - tapOn:
     text: ".*Block Screenshots.*"
     index: 1
@@ -33,7 +34,7 @@ appId: com.photo-locked.app
 - scrollUntilVisible:
     element: ".*Passcode & Recovery.*"
     direction: UP
-    timeout: 8000
+    timeout: 20000
 - takeScreenshot: if01b_settings_visible
 - tapOn: ".*Passcode & Recovery.*"
 - extendedWaitUntil:
@@ -83,7 +84,7 @@ appId: com.photo-locked.app
 - scrollUntilVisible:
     element: ".*Living Decoy.*"
     direction: DOWN
-    timeout: 8000
+    timeout: 20000
 - tapOn: ".*Living Decoy.*"
 - extendedWaitUntil:
     visible: ".*Add Photos.*"
@@ -105,7 +106,7 @@ appId: com.photo-locked.app
 - scrollUntilVisible:
     element: ".*Dead-Man Switch.*"
     direction: DOWN
-    timeout: 8000
+    timeout: 20000
 - tapOn: ".*Dead-Man Switch.*"
 - extendedWaitUntil:
     visible: ".*If you stop opening it.*"
@@ -118,7 +119,7 @@ appId: com.photo-locked.app
 - scrollUntilVisible:
     element: ".*Recently Deleted.*"
     direction: DOWN
-    timeout: 8000
+    timeout: 20000
 - tapOn: ".*Privacy Tools.*"
 - extendedWaitUntil:
     visible: ".*Private beyond the vault.*"
@@ -140,7 +141,7 @@ appId: com.photo-locked.app
 - scrollUntilVisible:
     element: ".*Leak Check.*"
     direction: DOWN
-    timeout: 8000
+    timeout: 20000
 - tapOn: ".*Leak Check.*"
 - extendedWaitUntil:
     visible: ".*Pick the Copy.*"
@@ -153,7 +154,7 @@ appId: com.photo-locked.app
 - scrollUntilVisible:
     element: ".*Recently Deleted.*"
     direction: DOWN
-    timeout: 8000
+    timeout: 20000
 - tapOn: ".*Backup & Move.*"
 - extendedWaitUntil:
     visible: ".*Your vault, never lost.*"
@@ -174,7 +175,7 @@ appId: com.photo-locked.app
 - scrollUntilVisible:
     element: ".*Fortress Encryption.*"
     direction: DOWN
-    timeout: 8000
+    timeout: 20000
 - tapOn: ".*Fortress Encryption.*"
 - extendedWaitUntil:
     visible: ".*Seal every file.*"
