@@ -23,7 +23,7 @@ appId: com.photoslocked.app
     visible: "Passcode & Recovery"
     timeout: 8000
 - takeScreenshot: s83_settings
-- tapOn: "Decoys & Vaults"
+- tapOn: "Decoy Vault"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: s84_decoy

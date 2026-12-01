@@ -24,6 +24,7 @@ appId: com.photo-locked.app
     element: ".*Block Screenshots.*"
     direction: DOWN
     timeout: 8000
+    centerElement: true
 - tapOn:
     text: ".*Block Screenshots.*"
     index: 1
@@ -32,6 +33,7 @@ appId: com.photo-locked.app
     element: ".*Passcode & Recovery.*"
     direction: UP
     timeout: 8000
+    centerElement: true
 - takeScreenshot: if01b_settings_visible
 - tapOn: ".*Passcode & Recovery.*"
 - extendedWaitUntil:
@@ -82,6 +84,7 @@ appId: com.photo-locked.app
     element: ".*Living Decoy.*"
     direction: DOWN
     timeout: 8000
+    centerElement: true
 - tapOn: ".*Living Decoy.*"
 - extendedWaitUntil:
     visible: ".*Add Photos.*"
@@ -104,6 +107,7 @@ appId: com.photo-locked.app
     element: ".*Dead-Man Switch.*"
     direction: DOWN
     timeout: 8000
+    centerElement: true
 - tapOn: ".*Dead-Man Switch.*"
 - extendedWaitUntil:
     visible: ".*If you stop opening it.*"
@@ -115,6 +119,7 @@ appId: com.photo-locked.app
     element: ".*Privacy Tools.*"
     direction: DOWN
     timeout: 8000
+    centerElement: true
 - tapOn: ".*Privacy Tools.*"
 - extendedWaitUntil:
     visible: ".*Private beyond the vault.*"
@@ -136,6 +141,7 @@ appId: com.photo-locked.app
     element: ".*Sensitive Sweep.*"
     direction: DOWN
     timeout: 8000
+    centerElement: true
 - tapOn: ".*Sensitive Sweep.*"
 - extendedWaitUntil:
     visible: ".*Find what you should hide.*"
@@ -146,6 +152,7 @@ appId: com.photo-locked.app
     element: ".*Leak Check.*"
     direction: DOWN
     timeout: 8000
+    centerElement: true
 - tapOn: ".*Leak Check.*"
 - extendedWaitUntil:
     visible: ".*Pick the Copy.*"
@@ -157,6 +164,7 @@ appId: com.photo-locked.app
     element: ".*Backup & Move.*"
     direction: DOWN
     timeout: 8000
+    centerElement: true
 - tapOn: ".*Backup & Move.*"
 - extendedWaitUntil:
     visible: ".*Your vault, never lost.*"
@@ -178,6 +186,7 @@ appId: com.photo-locked.app
     element: ".*Fortress Encryption.*"
     direction: DOWN
     timeout: 8000
+    centerElement: true
 - tapOn: ".*Fortress Encryption.*"
 - extendedWaitUntil:
     visible: ".*Seal every file.*"
@@ -217,6 +226,7 @@ appId: com.photo-locked.app
     element: ".*Fortress Encryption.*"
     direction: DOWN
     timeout: 10000
+    centerElement: true
 - takeScreenshot: if26_showcase_end
 - tapOn: ".*Start Exploring.*"
 - extendedWaitUntil:
