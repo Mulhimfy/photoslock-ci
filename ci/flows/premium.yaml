@@ -1,0 +1,50 @@
+appId: com.photoslocked.app
+---
+# 1.2.0 Premium: the spark at the top right of Settings opens the showcase,
+# every section is there, "Start Exploring" closes it; the Settings banner
+# opens it too; Library has the same spark.
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Photos Lock Premium"
+    timeout: 8000
+- takeScreenshot: p01_settings_banner
+- tapOn: "Premium features"
+- extendedWaitUntil:
+    visible: "Beyond locked"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: p02_showcase_top
+- scrollUntilVisible:
+    element: "Copy Hunter"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: p03_showcase_mid
+- scrollUntilVisible:
+    element: "Fortress Encryption"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: p04_showcase_end
+- tapOn: "Copy Hunter"
+- extendedWaitUntil:
+    visible: "Find every copy"
+    timeout: 8000
+- back
+- extendedWaitUntil:
+    visible: "Start Exploring"
+    timeout: 8000
+- tapOn: "Start Exploring"
+- extendedWaitUntil:
+    visible: "Photos Lock Premium"
+    timeout: 8000
+- tapOn: "Photos Lock Premium"
+- extendedWaitUntil:
+    visible: "Beyond locked"
+    timeout: 8000
+- back
+- tapOn: "Library"
+- extendedWaitUntil:
+    visible: "Premium features"
+    timeout: 8000
+- takeScreenshot: p05_library_spark
+- tapOn: "Albums"

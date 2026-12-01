@@ -1,0 +1,78 @@
+appId: com.photoslocked.app
+---
+# Intruder Alert asks for the camera and the location when it is turned on
+# (the app's own dialog first, then the system's), never on the lock screen.
+# Then the calculator lock, with that hidden camera arming on the first key,
+# opens on the FIRST "1234 =" (it used to drop a digit and need a second try).
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Intruder Alert"
+    timeout: 8000
+- tapOn: "Intruder Alert"
+- extendedWaitUntil:
+    visible: "Know who tried"
+    timeout: 8000
+- tapOn: "Catch Wrong Passcodes"
+- extendedWaitUntil:
+    visible: "Allow Camera"
+    timeout: 8000
+- takeScreenshot: c01_app_asks_camera
+- tapOn: "Allow"
+- runFlow:
+    when:
+      visible: "While using the app"
+    commands:
+      - tapOn: "While using the app"
+- extendedWaitUntil:
+    visible: "Allow Location"
+    timeout: 8000
+- takeScreenshot: c02_app_asks_location
+- tapOn: "Allow"
+- runFlow:
+    when:
+      visible: "While using the app"
+    commands:
+      - tapOn: "While using the app"
+- extendedWaitUntil:
+    visible: "Capture"
+    timeout: 8000
+- takeScreenshot: c03_intruder_on
+- back
+- tapOn: "Lock Screen"
+- extendedWaitUntil:
+    visible: "What a stranger sees"
+    timeout: 8000
+- tapOn: "Calculator"
+- runFlow:
+    when:
+      visible: "OK"
+    commands:
+      - tapOn: "OK"
+- back
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "AC"
+    timeout: 30000
+- takeScreenshot: c04_calculator
+- tapOn: "1"
+- tapOn: "2"
+- tapOn: "3"
+- tapOn: "4"
+- tapOn: "="
+- extendedWaitUntil:
+    visible: "Albums"
+    timeout: 15000
+- takeScreenshot: c05_opened_first_try
+# Back to the keypad for the flows after this one.
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Lock Screen"
+    timeout: 8000
+- tapOn: "Lock Screen"
+- extendedWaitUntil:
+    visible: "What a stranger sees"
+    timeout: 8000
+- tapOn: "Passcode"
+- back
+- tapOn: "Albums"

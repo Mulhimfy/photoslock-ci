@@ -45,20 +45,20 @@ appId: com.photoslocked.app
 - takeScreenshot: f07_guard
 - back
 - back
-- tapOn: "Decoys & Vaults"
+- tapOn: "Decoy Vault"
 - extendedWaitUntil:
     visible: "Forced to open it.*"
     timeout: 8000
 - takeScreenshot: f08_decoys
 - scrollUntilVisible:
-    element: "More Vaults.*"
+    element: "Living Decoy.*"
     direction: DOWN
     timeout: 8000
-- tapOn: "More Vaults.*"
+- tapOn: "Living Decoy.*"
 - extendedWaitUntil:
-    visible: "Add a Vault"
+    visible: "Add Photos"
     timeout: 8000
-- takeScreenshot: f09_vaults
+- takeScreenshot: f09_living_decoy
 - back
 - back
 - tapOn: "Time & Place"

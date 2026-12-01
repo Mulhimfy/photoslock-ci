@@ -73,20 +73,20 @@ appId: com.photo-locked.app
 - takeScreenshot: if07_guard
 - tapOn: "Back"
 - tapOn: "Back"
-- tapOn: ".*Decoys & Vaults.*"
+- tapOn: ".*Decoy Vault.*"
 - extendedWaitUntil:
     visible: ".*Forced to open it.*"
     timeout: 8000
 - takeScreenshot: if08_decoys
 - scrollUntilVisible:
-    element: ".*More Vaults.*"
+    element: ".*Living Decoy.*"
     direction: DOWN
     timeout: 8000
-- tapOn: ".*More Vaults.*"
+- tapOn: ".*Living Decoy.*"
 - extendedWaitUntil:
-    visible: ".*Add a Vault.*"
+    visible: ".*Add Photos.*"
     timeout: 8000
-- takeScreenshot: if09_vaults
+- takeScreenshot: if09_living_decoy
 - tapOn: "Back"
 - tapOn: "Back"
 - tapOn: ".*Time & Place.*"
@@ -200,3 +200,26 @@ appId: com.photo-locked.app
 - extendedWaitUntil:
     visible: ".*Add.*"
     timeout: 8000
+# Premium: the spark at the top right of Settings opens the showcase.
+- tapOn: ".*Settings.*"
+- extendedWaitUntil:
+    visible: ".*Photos Lock Premium.*"
+    timeout: 8000
+- takeScreenshot: if24_settings_banner
+- tapOn: "Premium features"
+- extendedWaitUntil:
+    visible: ".*Beyond locked.*"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: if25_showcase_top
+- scrollUntilVisible:
+    element: ".*Fortress Encryption.*"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: if26_showcase_end
+- tapOn: ".*Start Exploring.*"
+- extendedWaitUntil:
+    visible: ".*Photos Lock Premium.*"
+    timeout: 8000
+- tapOn: ".*Albums.*"
