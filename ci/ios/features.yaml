@@ -209,9 +209,14 @@ appId: com.photo-locked.app
     timeout: 4000
 - takeScreenshot: if25_showcase_top
 - scrollUntilVisible:
-    element: ".*Fortress Encryption.*"
+    element: ".*PRIVATE BY TIME.*"
     direction: DOWN
-    timeout: 10000
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*NEVER LOSE IT.*"
+    direction: DOWN
+    timeout: 20000
+- scroll
 - takeScreenshot: if26_showcase_end
 - tapOn: ".*Start Exploring.*"
 - extendedWaitUntil:
