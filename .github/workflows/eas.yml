@@ -85,8 +85,23 @@ jobs:
               node -e 'const s=require("fs").readFileSync(process.argv[1],"utf8");try{const j=JSON.parse(s.slice(s.indexOf("[")));for(const b of j)console.log("OK build "+b.id+" "+b.platform+" version "+b.appVersion+" ("+b.appBuildVersion+") runtime "+b.runtimeVersion)}catch(e){console.log("no build json")}' "$RUNNER_TEMP/out/build.json"
               ;;
             submit-ios)
-              npx --yes eas-cli@latest submit --platform ios --profile production --latest --non-interactive --no-wait > "$RUNNER_TEMP/out/submit.log" 2> "$RUNNER_TEMP/out/eas.log"
-              rc=$?
+              # With a build id: wait for that build to finish (up to 40 min), then
+              # send it to App Store Connect; without one, the latest build.
+              rc=0
+              if [ -n "$BUILD" ]; then
+                rc=1
+                for i in $(seq 1 80); do
+                  npx --yes eas-cli@latest build:view "$BUILD" --json > "$RUNNER_TEMP/out/view.json" 2>> "$RUNNER_TEMP/out/eas.log" || true
+                  ST=$(node -e 'try{const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(j.status)}catch(e){console.log("unknown")}' "$RUNNER_TEMP/out/view.json")
+                  echo "build status: $ST"
+                  case "$ST" in FINISHED) rc=0; break ;; ERRORED|CANCELED) echo "FAIL build $ST"; break ;; esac
+                  sleep 30
+                done
+                [ $rc -eq 0 ] && { npx --yes eas-cli@latest submit --platform ios --profile production --id "$BUILD" --non-interactive --no-wait > "$RUNNER_TEMP/out/submit.log" 2>> "$RUNNER_TEMP/out/eas.log"; rc=$?; }
+              else
+                npx --yes eas-cli@latest submit --platform ios --profile production --latest --non-interactive --no-wait > "$RUNNER_TEMP/out/submit.log" 2>> "$RUNNER_TEMP/out/eas.log"
+                rc=$?
+              fi
               grep -o "submission[^ ]*/[0-9a-f-]\{36\}" "$RUNNER_TEMP/out/submit.log" | head -1 | sed 's/^/OK /' || true
               ;;
             fetch)
