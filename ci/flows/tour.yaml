@@ -57,8 +57,10 @@ appId: com.photoslocked.app
 - extendedWaitUntil:
     visible: "Passcode & Recovery"
     timeout: 8000
+# To the end of Settings first: the last rows then sit above the floating
+# tab bar (a row behind it reads as visible, and a tap lands on the bar).
 - scrollUntilVisible:
-    element: "Space Saver"
+    element: "Everything stays on this device.*"
     direction: DOWN
     timeout: 10000
 - tapOn: "Space Saver"

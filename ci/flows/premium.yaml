@@ -32,23 +32,33 @@ appId: com.photoslocked.app
     direction: LEFT
     duration: 400
 - takeScreenshot: p03_paywall_swiped
-- tapOn: "Monthly"
+- tapOn:
+    text: "Monthly"
+    waitToSettleTimeoutMs: 1500
 - takeScreenshot: p03b_monthly
 # The X asks once; Stay keeps the paywall, Leave leaves.
-- tapOn: "Close"
+- tapOn:
+    text: "Close"
+    waitToSettleTimeoutMs: 1500
 - extendedWaitUntil:
     visible: "Leave your 3 gifts behind\\?"
     timeout: 6000
 - takeScreenshot: p03c_leave_ask
-- tapOn: "Stay"
+- tapOn:
+    text: "Stay"
+    waitToSettleTimeoutMs: 1500
 - extendedWaitUntil:
     visible: "Total privacy"
     timeout: 6000
-- tapOn: "Close"
+- tapOn:
+    text: "Close"
+    waitToSettleTimeoutMs: 1500
 - extendedWaitUntil:
     visible: "Leave"
     timeout: 6000
-- tapOn: "Leave"
+- tapOn:
+    text: "Leave"
+    waitToSettleTimeoutMs: 1500
 - extendedWaitUntil:
     visible: ".*Photos Lock Premium.*"
     timeout: 8000
@@ -68,8 +78,12 @@ appId: com.photoslocked.app
     visible: "\\+ 12 more rare tools.*"
     timeout: 8000
 - takeScreenshot: p03d_paywall_from_field
-- tapOn: "Close"
-- tapOn: "Leave"
+- tapOn:
+    text: "Close"
+    waitToSettleTimeoutMs: 1500
+- tapOn:
+    text: "Leave"
+    waitToSettleTimeoutMs: 1500
 - back
 - back
 # A locked switch: the paywall opens on that feature.
@@ -91,7 +105,9 @@ appId: com.photoslocked.app
     timeout: 3000
 - takeScreenshot: p05_paywall_crash
 # Without the tick the button asks for it and buys nothing.
-- tapOn: "Unlock Premium"
+- tapOn:
+    text: "Unlock Premium"
+    waitToSettleTimeoutMs: 1500
 - extendedWaitUntil:
     visible: ".*Tick to agree.*"
     timeout: 6000
@@ -99,7 +115,10 @@ appId: com.photoslocked.app
 - takeScreenshot: p05b_tick_first
 - tapOn:
     id: "agree-tick"
-- tapOn: "Unlock Premium"
+    waitToSettleTimeoutMs: 1500
+- tapOn:
+    text: "Unlock Premium"
+    waitToSettleTimeoutMs: 1500
 # Back on the feature by itself, now open.
 - extendedWaitUntil:
     visible: "What a stranger sees"
@@ -114,16 +133,22 @@ appId: com.photoslocked.app
     visible: "You’re Premium"
     timeout: 8000
 - takeScreenshot: p08_paywall_active
-- tapOn: "End Premium \\(test\\)"
+- tapOn:
+    text: "End Premium \\(test\\)"
+    waitToSettleTimeoutMs: 1500
 - extendedWaitUntil:
     visible: "Welcome back"
     timeout: 8000
 - takeScreenshot: p09_paywall_ended
-- tapOn: "Close"
+- tapOn:
+    text: "Close"
+    waitToSettleTimeoutMs: 1500
 - extendedWaitUntil:
     visible: "Leave"
     timeout: 6000
-- tapOn: "Leave"
+- tapOn:
+    text: "Leave"
+    waitToSettleTimeoutMs: 1500
 - tapOn: "Library"
 - extendedWaitUntil:
     visible: "Premium features"

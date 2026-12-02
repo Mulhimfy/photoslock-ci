@@ -44,11 +44,15 @@ appId: com.photoslocked.app
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: c01_paywall_gift
-- tapOn: "Close"
+- tapOn:
+    text: "Close"
+    waitToSettleTimeoutMs: 1500
 - extendedWaitUntil:
     visible: "Leave"
     timeout: 6000
-- tapOn: "Leave"
+- tapOn:
+    text: "Leave"
+    waitToSettleTimeoutMs: 1500
 - extendedWaitUntil:
     visible: "Capture"
     timeout: 8000

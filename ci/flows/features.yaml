@@ -61,6 +61,13 @@ appId: com.photoslocked.app
 - takeScreenshot: f09_living_decoy
 - back
 - back
+# Since round 4 (the gifts line) this row starts behind the floating tab bar:
+# bring it to the middle before the tap.
+- scrollUntilVisible:
+    element: "Time & Place"
+    direction: DOWN
+    centerElement: true
+    timeout: 10000
 - tapOn: "Time & Place"
 - extendedWaitUntil:
     visible: "Private by place and time"
@@ -121,9 +128,9 @@ appId: com.photoslocked.app
 # Scrolled to a row further down, not centred: since round 3 Settings is
 # short enough that a centred scroll could run past the row.
 - scrollUntilVisible:
-    element: "Recently Deleted.*"
+    element: "Everything stays on this device.*"
     direction: DOWN
-    timeout: 8000
+    timeout: 10000
 - tapOn: "Backup & Move.*"
 - extendedWaitUntil:
     visible: "Your vault, never lost"
