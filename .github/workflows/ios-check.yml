@@ -91,6 +91,9 @@ jobs:
             exit 1
           fi
       - name: Build for the simulator (Release, embedded bundle, no OTA check)
+        env:
+          # Test build: Premium unlocks for free (no store on the simulator).
+          EXPO_PUBLIC_PREMIUM_TEST: "1"
         run: |
           mkdir -p "$RUNNER_TEMP/out"; touch "$RUNNER_TEMP/out/summary.txt"
           cd app

@@ -50,6 +50,9 @@ jobs:
         with:
           add-job-summary: never
       - name: Build a release APK (x86_64, embedded bundle, no OTA check)
+        env:
+          # Test build: Premium unlocks for free (no store on the emulator).
+          EXPO_PUBLIC_PREMIUM_TEST: "1"
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           cd app
