@@ -82,6 +82,10 @@ appId: com.photoslocked.app
 - extendedWaitUntil:
     visible: "Gifts from friends"
     timeout: 8000
+- scrollUntilVisible:
+    element: "Use Living Sky"
+    direction: DOWN
+    timeout: 10000
 - tapOn: "Use Living Sky"
 - takeScreenshot: g08_sky_off
 # Stays here with this phone's code in view: run.sh reads it for the next flow.

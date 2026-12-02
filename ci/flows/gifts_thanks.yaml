@@ -68,9 +68,10 @@ appId: com.photoslocked.app
     visible: "Gifts from friends"
     timeout: 8000
 - tapOn: "Gifts from friends"
-- extendedWaitUntil:
-    visible: "Use Scramble Keypad"
-    timeout: 8000
+- scrollUntilVisible:
+    element: "Use Invisible Keys"
+    direction: DOWN
+    timeout: 10000
 - tapOn: "Use Scramble Keypad"
 - tapOn: "Use Invisible Keys"
 - takeScreenshot: g15_gifts_all
