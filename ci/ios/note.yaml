@@ -4,6 +4,14 @@ appId: com.photo-locked.app
 # A new secure note: sealed on save by notesCipher.ios.js, so by CryptoKit. The
 # title alone is enough: the whole note (title, body, pin) is sealed as one.
 - tapOn: "Library"
+# A tab tap that lands while the first screen still settles can be lost: once more.
+- runFlow:
+    when:
+      notVisible: "Secure Notes.*"
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn: "Library"
 - extendedWaitUntil:
     visible: "Secure Notes.*"
     timeout: 10000
