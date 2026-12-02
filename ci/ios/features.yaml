@@ -221,7 +221,8 @@ appId: com.photo-locked.app
 - extendedWaitUntil:
     visible: ".*Tick to agree.*"
     timeout: 6000
-- tapOn: "Agree to the Terms of Use and Privacy Policy"
+- tapOn:
+    id: "agree-tick"
 - tapOn: ".*Unlock Premium.*"
 - extendedWaitUntil:
     visible: ".*End Premium.*"

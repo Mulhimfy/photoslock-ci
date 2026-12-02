@@ -63,8 +63,9 @@ appId: com.photoslocked.app
     visible: "Backup password.*"
     timeout: 8000
 - tapOn: "Backup password.*"
+# The paywall on that tool: its own line (the carousel may already walk on).
 - extendedWaitUntil:
-    visible: "YOU PICKED THIS"
+    visible: "\\+ 12 more rare tools.*"
     timeout: 8000
 - takeScreenshot: p03d_paywall_from_field
 - tapOn: "Close"
@@ -83,7 +84,7 @@ appId: com.photoslocked.app
 - takeScreenshot: p04_lock_styles
 - tapOn: "Crash Screen"
 - extendedWaitUntil:
-    visible: "YOU PICKED THIS"
+    visible: "\\+ 12 more rare tools.*"
     timeout: 8000
 - assertVisible: "Unlock"
 - waitForAnimationToEnd:
@@ -94,9 +95,10 @@ appId: com.photoslocked.app
 - extendedWaitUntil:
     visible: ".*Tick to agree.*"
     timeout: 6000
-- assertVisible: "YOU PICKED THIS"
+- assertVisible: "\\+ 12 more rare tools.*"
 - takeScreenshot: p05b_tick_first
-- tapOn: "Agree to the Terms of Use and Privacy Policy"
+- tapOn:
+    id: "agree-tick"
 - tapOn: "Unlock Premium"
 # Back on the feature by itself, now open.
 - extendedWaitUntil:
