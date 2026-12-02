@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: update | build | build-ios | submit-ios
+        description: update | build | build-ios | submit-ios | fetch
         required: true
         default: update
       ref:
@@ -24,6 +24,9 @@ on:
       message:
         description: Update message (update only)
         default: ""
+      build:
+        description: EAS build id (fetch only)
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -33,7 +36,7 @@ concurrency:
 jobs:
   eas:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,6 +65,7 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           JOB: ${{ inputs.job }}
           MSG: ${{ inputs.message }}
+          BUILD: ${{ inputs.build }}
         run: |
           cd app
           case "$JOB" in
@@ -84,6 +88,25 @@ jobs:
               npx --yes eas-cli@latest submit --platform ios --profile production --latest --non-interactive --no-wait > "$RUNNER_TEMP/out/submit.log" 2> "$RUNNER_TEMP/out/eas.log"
               rc=$?
               grep -o "submission[^ ]*/[0-9a-f-]\{36\}" "$RUNNER_TEMP/out/submit.log" | head -1 | sed 's/^/OK /' || true
+              ;;
+            fetch)
+              # Waits for the build to finish (up to 40 min), then keeps its file
+              # in the sealed output only (never in the log).
+              rc=1
+              for i in $(seq 1 80); do
+                npx --yes eas-cli@latest build:view "$BUILD" --json > "$RUNNER_TEMP/out/view.json" 2>> "$RUNNER_TEMP/out/eas.log" || true
+                ST=$(node -e 'try{const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(j.status)}catch(e){console.log("unknown")}' "$RUNNER_TEMP/out/view.json")
+                echo "build status: $ST"
+                case "$ST" in
+                  FINISHED)
+                    URL=$(node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log((j.artifacts&&(j.artifacts.applicationArchiveUrl||j.artifacts.buildUrl))||"")' "$RUNNER_TEMP/out/view.json")
+                    EXT=$(node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(j.platform==="IOS"?"ipa":"aab")' "$RUNNER_TEMP/out/view.json")
+                    curl -sfL "$URL" -o "$RUNNER_TEMP/out/app.$EXT" && { echo "OK fetched $(stat -c %s "$RUNNER_TEMP/out/app.$EXT") bytes"; rc=0; }
+                    break ;;
+                  ERRORED|CANCELED) echo "FAIL build $ST"; break ;;
+                esac
+                sleep 30
+              done
               ;;
             *)
               echo "FAIL unknown job"; rc=2
