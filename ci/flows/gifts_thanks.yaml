@@ -1,0 +1,78 @@
+appId: com.photoslocked.app
+---
+# The inviter's side of gifts from friends. Two thank-you codes made for this
+# phone's own invite code (run.sh makes them as two other phones would: T1,
+# T2) unlock Scramble Keypad and Invisible Keys; the same code twice counts
+# once. The lock screen then shows its digits in a new order and fills no
+# dots, and the right passcode still opens it. Both switched off at the end.
+- scrollUntilVisible:
+    element:
+      id: "code-input"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "code-input"
+- inputText: ${T1}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Lovely"
+    timeout: 8000
+- assertVisible: "Scramble Keypad"
+- takeScreenshot: g10_scramble_unwrapped
+- tapOn: "Lovely"
+- scrollUntilVisible:
+    element:
+      id: "code-input"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "code-input"
+- inputText: ${T2}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Lovely"
+    timeout: 8000
+- assertVisible: "Invisible Keys"
+- takeScreenshot: g11_invisible_unwrapped
+- tapOn: "Lovely"
+- scrollUntilVisible:
+    element:
+      id: "code-input"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "code-input"
+- inputText: ${T2}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ".*already counted.*"
+    timeout: 6000
+- takeScreenshot: g12_counted_once
+# The lock screen: scrambled digits, no dots; the passcode still opens it.
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Enter Passcode|Enter your passcode|Unlock"
+    timeout: 30000
+- takeScreenshot: g13_lock_scrambled
+- tapOn: "1"
+- tapOn: "2"
+- takeScreenshot: g14_lock_two_typed
+- tapOn: "3"
+- tapOn: "4"
+- extendedWaitUntil:
+    visible: "Albums"
+    timeout: 20000
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Gifts from friends"
+    timeout: 8000
+- tapOn: "Gifts from friends"
+- extendedWaitUntil:
+    visible: "Use Scramble Keypad"
+    timeout: 8000
+- tapOn: "Use Scramble Keypad"
+- tapOn: "Use Invisible Keys"
+- takeScreenshot: g15_gifts_all
+- back
+- tapOn: "Albums"

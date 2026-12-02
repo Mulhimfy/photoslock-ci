@@ -6,7 +6,7 @@ appId: com.photoslocked.app
 # (PEH3-TCN) is taken once, unwraps the welcome gift (Living Sky) and shows
 # the thank-you code to send back; joining again is refused. The lock screen
 # then wears Living Sky; it is switched off at the end so nothing after this
-# sees it.
+# sees it. It ends on the Gifts screen with this phone's own code in view.
 - tapOn: "Settings"
 - extendedWaitUntil:
     visible: "Get 3 free gifts"
@@ -19,14 +19,21 @@ appId: com.photoslocked.app
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: g02_gifts
-- tapOn: "Invite or thank-you code"
+- scrollUntilVisible:
+    element:
+      id: "code-input"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "code-input"
 - inputText: "ABCD-EFG"
 - pressKey: Enter
 - extendedWaitUntil:
     visible: ".*isn’t an invite code.*"
     timeout: 6000
 - takeScreenshot: g03_refused
-- tapOn: "Invite or thank-you code"
+- tapOn:
+    id: "code-input"
 - eraseText: 20
 - inputText: "PEH3-TCN"
 - pressKey: Enter
@@ -40,7 +47,13 @@ appId: com.photoslocked.app
     direction: DOWN
     timeout: 8000
 - takeScreenshot: g05_joined
-- tapOn: "Invite or thank-you code"
+- scrollUntilVisible:
+    element:
+      id: "code-input"
+    direction: UP
+    timeout: 10000
+- tapOn:
+    id: "code-input"
 - inputText: "PEH3TCN"
 - pressKey: Enter
 - extendedWaitUntil:
@@ -71,5 +84,8 @@ appId: com.photoslocked.app
     timeout: 8000
 - tapOn: "Use Living Sky"
 - takeScreenshot: g08_sky_off
-- back
-- tapOn: "Albums"
+# Stays here with this phone's code in view: run.sh reads it for the next flow.
+- scrollUntilVisible:
+    element: "YOUR INVITE CODE"
+    direction: UP
+    timeout: 8000

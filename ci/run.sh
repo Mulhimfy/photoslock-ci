@@ -29,6 +29,35 @@ PY
 count_text() { grep -o "text=\"$2\"" "$OUT/ui/$1.xml" 2>/dev/null | wc -l; }
 # A Maestro run that hangs (once it sat 55 min on "Selected device", the app
 # idle) gets 15 min, then one fresh try; exit 124 = timed out.
+# A flow with Maestro env values: flowe name file KEY=VALUE...
+flowe() {
+  local name=$1 file=$2 kv rc
+  shift 2
+  local args=()
+  for kv in "$@"; do args+=(-e "$kv"); done
+  (cd "$OUT/shots" && timeout -k 15 900 maestro test "${args[@]}" --debug-output "$OUT/maestro-$name" "$FLOWS/$file") > "$OUT/maestro-$name.txt" 2>&1
+  rc=$?
+  log "maestro $name exit $rc"
+  return $rc
+}
+# Gifts from friends: the friend's side, then (with this phone's code read off
+# the screen) the inviter's side.
+gifts_checks() {
+  if flow gifts gifts.yaml; then
+    res PASS "Gifts: a made-up code refused, a friend's code joins once, welcome gift, Living Sky on the lock screen"
+    dump gifts_code > /dev/null
+    local T1 T2
+    read -r T1 T2 <<< "$(python3 ci/gift_thanks.py app/src/data/invites.js "$OUT/ui/gifts_code.xml" 2>/dev/null)"
+    if [ -n "$T2" ] && flowe gifts_thanks gifts_thanks.yaml "T1=$T1" "T2=$T2"; then
+      res PASS "Gifts: two friends' thank-you codes unlock Scramble Keypad and Invisible Keys, a code counts once, the lock screen still opens"
+    else
+      res FAIL "Gifts: thank-you codes" "see maestro-gifts_thanks.txt"; recover gifts_thanks
+    fi
+  else
+    res FAIL "Gifts from friends" "see maestro-gifts.txt"; recover gifts
+  fi
+}
+
 flow() { # name file -> 0 on pass
   local rc try
   for try in 1 2; do
@@ -175,7 +204,7 @@ alive || { res FAIL "app died during the stress"; recover stress-dead; }
 #     digits tapped as fast as adb can (a spring still running under each digit).
 if flow wrongpin wrongpin.yaml; then res PASS "wrong passcode shakes, right one unlocks"; else res FAIL "wrong passcode flow" "see maestro-wrongpin.txt"; fi
 if flow calc calc.yaml; then res PASS "Intruder Location (gift) opens the paywall; calculator opens on the first 1234=" ; else res FAIL "Intruder gift lock / calculator first try" "see maestro-calc.txt"; recover calc; fi
-if flow gifts gifts.yaml; then res PASS "Gifts: a made-up code refused, a friend's code joins once, welcome gift, Living Sky on the lock screen"; else res FAIL "Gifts from friends" "see maestro-gifts.txt"; recover gifts; fi
+gifts_checks
 fast_ok=0
 for i in 1 2 3 4 5; do
   if flow "lockwait$i" lockwait.yaml; then
@@ -197,7 +226,7 @@ fi # CHECKS=all, sections 2 to 10
 if [ "${CHECKS:-all}" != all ]; then
   if flow premium premium.yaml; then res PASS "Premium: paywall from the spark; a locked switch opens it on the feature; unlock, end (kept gifts)"; else res FAIL "Premium paywall and locks" "see maestro-premium.txt"; recover premium; fi
   if flow calc calc.yaml; then res PASS "Intruder Location (gift) opens the paywall; calculator opens on the first 1234=" ; else res FAIL "Intruder gift lock / calculator first try" "see maestro-calc.txt"; recover calc; fi
-  if flow gifts gifts.yaml; then res PASS "Gifts: a made-up code refused, a friend's code joins once, welcome gift, Living Sky on the lock screen"; else res FAIL "Gifts from friends" "see maestro-gifts.txt"; recover gifts; fi
+  gifts_checks
 fi
 
 # 10b. Fullscreen video (Photos-lock OPEN.md B6). Back from fullscreen after the
