@@ -175,6 +175,7 @@ alive || { res FAIL "app died during the stress"; recover stress-dead; }
 #     digits tapped as fast as adb can (a spring still running under each digit).
 if flow wrongpin wrongpin.yaml; then res PASS "wrong passcode shakes, right one unlocks"; else res FAIL "wrong passcode flow" "see maestro-wrongpin.txt"; fi
 if flow calc calc.yaml; then res PASS "Intruder Location (gift) opens the paywall; calculator opens on the first 1234=" ; else res FAIL "Intruder gift lock / calculator first try" "see maestro-calc.txt"; recover calc; fi
+if flow gifts gifts.yaml; then res PASS "Gifts: a made-up code refused, a friend's code joins once, welcome gift, Living Sky on the lock screen"; else res FAIL "Gifts from friends" "see maestro-gifts.txt"; recover gifts; fi
 fast_ok=0
 for i in 1 2 3 4 5; do
   if flow "lockwait$i" lockwait.yaml; then
@@ -196,6 +197,7 @@ fi # CHECKS=all, sections 2 to 10
 if [ "${CHECKS:-all}" != all ]; then
   if flow premium premium.yaml; then res PASS "Premium: paywall from the spark; a locked switch opens it on the feature; unlock, end (kept gifts)"; else res FAIL "Premium paywall and locks" "see maestro-premium.txt"; recover premium; fi
   if flow calc calc.yaml; then res PASS "Intruder Location (gift) opens the paywall; calculator opens on the first 1234=" ; else res FAIL "Intruder gift lock / calculator first try" "see maestro-calc.txt"; recover calc; fi
+  if flow gifts gifts.yaml; then res PASS "Gifts: a made-up code refused, a friend's code joins once, welcome gift, Living Sky on the lock screen"; else res FAIL "Gifts from friends" "see maestro-gifts.txt"; recover gifts; fi
 fi
 
 # 10b. Fullscreen video (Photos-lock OPEN.md B6). Back from fullscreen after the

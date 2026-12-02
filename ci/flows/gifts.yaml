@@ -1,0 +1,75 @@
+appId: com.photoslocked.app
+---
+# Round 4: gifts from friends. Settings offers "Get 3 free gifts"; the Gifts
+# screen has this phone's invite code, one field for any code, the three
+# gifts. A made-up code is refused; another phone's real invite code
+# (PEH3-TCN) is taken once, unwraps the welcome gift (Living Sky) and shows
+# the thank-you code to send back; joining again is refused. The lock screen
+# then wears Living Sky; it is switched off at the end so nothing after this
+# sees it.
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Get 3 free gifts"
+    timeout: 8000
+- takeScreenshot: g01_settings_gifts
+- tapOn: "Get 3 free gifts"
+- extendedWaitUntil:
+    visible: "Gifts from friends"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g02_gifts
+- tapOn: "Invite or thank-you code"
+- inputText: "ABCD-EFG"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ".*isn’t an invite code.*"
+    timeout: 6000
+- takeScreenshot: g03_refused
+- tapOn: "Invite or thank-you code"
+- eraseText: 20
+- inputText: "PEH3-TCN"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Lovely"
+    timeout: 8000
+- takeScreenshot: g04_unwrapped
+- tapOn: "Lovely"
+- scrollUntilVisible:
+    element: "YOU JOINED WITH PEH3-TCN"
+    direction: DOWN
+    timeout: 8000
+- takeScreenshot: g05_joined
+- tapOn: "Invite or thank-you code"
+- inputText: "PEH3TCN"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ".*already joined.*"
+    timeout: 6000
+- takeScreenshot: g06_join_once
+# The lock screen with Living Sky.
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Enter Passcode|Enter your passcode|Unlock"
+    timeout: 30000
+- takeScreenshot: g07_living_sky
+- tapOn: "1"
+- tapOn: "2"
+- tapOn: "3"
+- tapOn: "4"
+- extendedWaitUntil:
+    visible: "Albums"
+    timeout: 20000
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Get 2 free gifts"
+    timeout: 8000
+- tapOn: "Get 2 free gifts"
+- extendedWaitUntil:
+    visible: "Gifts from friends"
+    timeout: 8000
+- tapOn: "Use Living Sky"
+- takeScreenshot: g08_sky_off
+- back
+- tapOn: "Albums"

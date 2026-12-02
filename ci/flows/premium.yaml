@@ -1,10 +1,14 @@
 appId: com.photoslocked.app
 ---
-# 1.2.0 Premium. The spark at the top right of Settings opens the paywall:
-# the tools in a row you swipe, the gifts under it, one button. A locked
-# switch (Crash Screen) opens it on that feature; "Unlock Premium" (the test
-# build unlocks for free) turns Premium on and goes back to the feature;
-# "End Premium (test)" ends it, and the kept gifts are said to stay.
+# 1.2.0 Premium, round 4 paywall. The spark at the top right of Settings opens
+# it: the promise, the living carousel (it walks by itself), the gifts, two
+# plans, the subscription words, the Terms tick, one button. Leaving without
+# Premium asks once (Stay / Leave). Any tap on a locked screen opens the
+# paywall on that feature (here the backup's password field, not a switch).
+# A locked switch (Crash Screen) opens it on that feature; without the tick
+# the button only asks for it; with it, "Unlock Premium" (free in the test
+# build) turns Premium on and goes back to the feature. "End Premium (test)"
+# ends it, and the kept gifts are said to stay.
 - tapOn: "Settings"
 - extendedWaitUntil:
     visible: ".*Photos Lock Premium.*"
@@ -12,14 +16,15 @@ appId: com.photoslocked.app
 - takeScreenshot: p01_settings_line
 - tapOn: "Premium features"
 - extendedWaitUntil:
-    visible: "Beyond locked"
+    visible: "Total privacy"
     timeout: 8000
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: p02_paywall
-- extendedWaitUntil:
-    visible: "PLUS 3 GIFTS"
-    timeout: 8000
+- assertVisible: ".*3 GIFTS.*"
+- assertVisible: "Yearly"
+- assertVisible: "Monthly"
+- assertVisible: ".*Renews.*"
 - swipe:
     direction: LEFT
     duration: 400
@@ -27,11 +32,49 @@ appId: com.photoslocked.app
     direction: LEFT
     duration: 400
 - takeScreenshot: p03_paywall_swiped
+- tapOn: "Monthly"
+- takeScreenshot: p03b_monthly
+# The X asks once; Stay keeps the paywall, Leave leaves.
 - tapOn: "Close"
-# A locked feature: the paywall opens on it.
+- extendedWaitUntil:
+    visible: "Leave your 3 gifts behind\\?"
+    timeout: 6000
+- takeScreenshot: p03c_leave_ask
+- tapOn: "Stay"
+- extendedWaitUntil:
+    visible: "Total privacy"
+    timeout: 6000
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Leave"
+    timeout: 6000
+- tapOn: "Leave"
+- extendedWaitUntil:
+    visible: ".*Photos Lock Premium.*"
+    timeout: 8000
+# A locked screen: a tap on anything (the password field) opens the paywall.
+- scrollUntilVisible:
+    element: "Recently Deleted.*"
+    direction: DOWN
+    timeout: 8000
+- tapOn: "Backup & Move.*"
+- tapOn: "Encrypted Backup.*"
+- extendedWaitUntil:
+    visible: "Backup password.*"
+    timeout: 8000
+- tapOn: "Backup password.*"
+- extendedWaitUntil:
+    visible: "YOU PICKED THIS"
+    timeout: 8000
+- takeScreenshot: p03d_paywall_from_field
+- tapOn: "Close"
+- tapOn: "Leave"
+- back
+- back
+# A locked switch: the paywall opens on that feature.
 - scrollUntilVisible:
     element: "Lock Screen"
-    direction: DOWN
+    direction: UP
     timeout: 8000
 - tapOn: "Lock Screen"
 - extendedWaitUntil:
@@ -46,6 +89,14 @@ appId: com.photoslocked.app
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: p05_paywall_crash
+# Without the tick the button asks for it and buys nothing.
+- tapOn: "Unlock Premium"
+- extendedWaitUntil:
+    visible: ".*Tick to agree.*"
+    timeout: 6000
+- assertVisible: "YOU PICKED THIS"
+- takeScreenshot: p05b_tick_first
+- tapOn: "Agree to the Terms of Use and Privacy Policy"
 - tapOn: "Unlock Premium"
 # Back on the feature by itself, now open.
 - extendedWaitUntil:
@@ -67,6 +118,10 @@ appId: com.photoslocked.app
     timeout: 8000
 - takeScreenshot: p09_paywall_ended
 - tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Leave"
+    timeout: 6000
+- tapOn: "Leave"
 - tapOn: "Library"
 - extendedWaitUntil:
     visible: "Premium features"

@@ -46,8 +46,14 @@ appId: com.photoslocked.app
 - takeScreenshot: c01_paywall_gift
 - tapOn: "Close"
 - extendedWaitUntil:
+    visible: "Leave"
+    timeout: 6000
+- tapOn: "Leave"
+- extendedWaitUntil:
     visible: "Capture"
     timeout: 8000
+# Location is denied: the switch stays off (it used to look on after a no).
+- takeScreenshot: c01b_place_off
 - back
 - scrollUntilVisible:
     element: "Lock Screen"

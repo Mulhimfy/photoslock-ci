@@ -198,8 +198,9 @@ appId: com.photo-locked.app
 - extendedWaitUntil:
     visible: ".*Add.*"
     timeout: 8000
-# Premium: the spark at the top right of Settings opens the paywall; the
-# test build unlocks for free and can end it again.
+# Premium (round 4 paywall): the spark at the top right of Settings opens it;
+# without the Terms tick the button only asks for it; with it the test build
+# unlocks for free and can end it again; leaving without Premium asks once.
 - tapOn: ".*Settings.*"
 - extendedWaitUntil:
     visible: ".*Photos Lock Premium.*"
@@ -207,7 +208,7 @@ appId: com.photo-locked.app
 - takeScreenshot: if24_settings_line
 - tapOn: "Premium features"
 - extendedWaitUntil:
-    visible: ".*Beyond locked.*"
+    visible: ".*Total privacy.*"
     timeout: 8000
 - waitForAnimationToEnd:
     timeout: 4000
@@ -216,6 +217,11 @@ appId: com.photo-locked.app
     direction: LEFT
     duration: 400
 - takeScreenshot: if26_paywall_swiped
+- tapOn: ".*Unlock Premium.*"
+- extendedWaitUntil:
+    visible: ".*Tick to agree.*"
+    timeout: 6000
+- tapOn: "Agree to the Terms of Use and Privacy Policy"
 - tapOn: ".*Unlock Premium.*"
 - extendedWaitUntil:
     visible: ".*End Premium.*"
@@ -229,6 +235,21 @@ appId: com.photo-locked.app
     timeout: 8000
 - takeScreenshot: if28_paywall_ended
 - tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Leave"
+    timeout: 6000
+- takeScreenshot: if28b_leave_ask
+- tapOn: "Leave"
+- extendedWaitUntil:
+    visible: ".*Photos Lock Premium.*"
+    timeout: 8000
+# Gifts from friends: the line in Settings and its screen.
+- tapOn: ".*Get 3 free gifts.*"
+- extendedWaitUntil:
+    visible: ".*Gifts from friends.*"
+    timeout: 8000
+- takeScreenshot: if29_gifts
+- tapOn: "Back"
 - extendedWaitUntil:
     visible: ".*Photos Lock Premium.*"
     timeout: 8000
