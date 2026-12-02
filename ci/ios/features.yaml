@@ -3,17 +3,36 @@ appId: com.photo-locked.app
 # 1.2.0 on iOS: every new hub and feature screen opens and comes back (the
 # header's Back; iOS has no system back). iOS reads a row with its state
 # ("Intruder Alert, Off"), so every target is a pattern.
-# The note flows may leave a screen open: back out to the tabs first.
+# The note flows may leave screens open (Secure Notes, the editor): back
+# out to the tabs first, up to four steps.
 - runFlow:
     when:
       visible: "Back"
     commands:
       - tapOn: "Back"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - runFlow:
     when:
       visible: "Back"
     commands:
       - tapOn: "Back"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- runFlow:
+    when:
+      visible: "Back"
+    commands:
+      - tapOn: "Back"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- runFlow:
+    when:
+      visible: "Back"
+    commands:
+      - tapOn: "Back"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - tapOn: ".*Settings.*"
 - extendedWaitUntil:
     visible: ".*Passcode & Recovery.*"
