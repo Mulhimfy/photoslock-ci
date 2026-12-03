@@ -25,7 +25,8 @@ appId: com.photoslocked.app
 - tapOn:
     id: "agree-tick"
     waitToSettleTimeoutMs: 1500
-# 1. A failed purchase: the SDK's own note, then the app says nothing was bought.
+# 1. A failed purchase: the app says nothing was bought, Premium stays off.
+#    (react-native-purchases 11.0.4 shows no note of its own here.)
 - tapOn:
     text: "Unlock Premium"
     waitToSettleTimeoutMs: 1500
@@ -35,15 +36,11 @@ appId: com.photoslocked.app
 - takeScreenshot: b02_store_dialog
 - tapOn: "(?i)test failed purchase"
 - extendedWaitUntil:
-    visible: ".*Purchase failure simulated.*"
-    timeout: 15000
-- tapOn: "(?i)ok"
-- extendedWaitUntil:
     visible: ".*didn’t finish.*"
-    timeout: 6000
-    optional: true
+    timeout: 8000
 - takeScreenshot: b03_failed
 - assertVisible: "Unlock Premium"
+- assertNotVisible: "Premium is on\\."
 # 2. Cancel: nothing bought, no error.
 - tapOn:
     text: "Unlock Premium"
