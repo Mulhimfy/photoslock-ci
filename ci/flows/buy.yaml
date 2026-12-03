@@ -1,0 +1,98 @@
+appId: com.photoslocked.app
+---
+# Buying for real (device-test checks=buy): a store-like build (no test
+# switch) whose RevenueCat key is the Test Store's, so the paywall runs the
+# same code a store build runs: offerings, purchasePackage, the entitlement
+# `premium`, restore. The Test Store answers in its own dialog ("Test valid
+# purchase" / "Test failed purchase" / "Cancel").
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: ".*Photos Lock Premium.*"
+    timeout: 8000
+- tapOn: "Premium features"
+- extendedWaitUntil:
+    visible: "Total privacy"
+    timeout: 8000
+# The store's own prices (Test Store: $29.99 a year, $4.99 a month), not "…".
+- extendedWaitUntil:
+    visible: ".*\\$29\\.99.*"
+    timeout: 30000
+- assertVisible: ".*\\$4\\.99.*"
+- assertNotVisible: ".*\\(test\\).*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: b01_store_prices
+- tapOn:
+    id: "agree-tick"
+    waitToSettleTimeoutMs: 1500
+# 1. A failed purchase: the SDK's own note, then the app says nothing was bought.
+- tapOn:
+    text: "Unlock Premium"
+    waitToSettleTimeoutMs: 1500
+- extendedWaitUntil:
+    visible: "Test Store Purchase"
+    timeout: 20000
+- takeScreenshot: b02_store_dialog
+- tapOn: "(?i)test failed purchase"
+- extendedWaitUntil:
+    visible: ".*Purchase failure simulated.*"
+    timeout: 15000
+- tapOn: "(?i)ok"
+- extendedWaitUntil:
+    visible: ".*didn’t finish.*"
+    timeout: 6000
+    optional: true
+- takeScreenshot: b03_failed
+- assertVisible: "Unlock Premium"
+# 2. Cancel: nothing bought, no error.
+- tapOn:
+    text: "Unlock Premium"
+    waitToSettleTimeoutMs: 1500
+- extendedWaitUntil:
+    visible: "Test Store Purchase"
+    timeout: 20000
+- tapOn: "(?i)cancel"
+- assertNotVisible: ".*didn’t finish.*"
+- assertVisible: "Unlock Premium"
+- takeScreenshot: b04_cancelled
+# 3. A valid purchase (monthly this time): Premium turns on.
+- tapOn:
+    text: "Monthly"
+    waitToSettleTimeoutMs: 1500
+- tapOn:
+    text: "Unlock Premium"
+    waitToSettleTimeoutMs: 1500
+- extendedWaitUntil:
+    visible: "Test Store Purchase"
+    timeout: 20000
+- assertVisible: ".*\\$4\\.99.*"
+- takeScreenshot: b05_store_dialog_monthly
+- tapOn: "(?i)test valid purchase"
+- extendedWaitUntil:
+    visible: "Premium is on\\."
+    timeout: 30000
+- takeScreenshot: b06_bought
+# 4. Restore finds it in the store account.
+- tapOn: "Restore purchases"
+- extendedWaitUntil:
+    visible: "Premium restored"
+    timeout: 20000
+- takeScreenshot: b07_restored
+# 5. It survives a relaunch (the entitlement comes back from RevenueCat).
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Enter Passcode|Enter your passcode|Unlock"
+    timeout: 30000
+- tapOn: "1"
+- tapOn: "2"
+- tapOn: "3"
+- tapOn: "4"
+- extendedWaitUntil:
+    visible: "Albums"
+    timeout: 20000
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: ".*tools and 3 gifts are yours.*"
+    timeout: 15000
+- takeScreenshot: b08_after_relaunch

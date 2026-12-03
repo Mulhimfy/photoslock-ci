@@ -223,7 +223,9 @@ done
 fi # CHECKS=all, sections 2 to 10
 
 # The quick round also runs the 1.2.0 checks (they are inside the full run above).
-if [ "${CHECKS:-all}" != all ]; then
+if [ "${CHECKS:-all}" = buy ]; then
+  if flow buy buy.yaml; then res PASS "Buying (RevenueCat Test Store): store prices on the paywall; a failed purchase says so and buys nothing; a valid one turns Premium on; Restore finds it"; else res FAIL "Buying through RevenueCat" "see maestro-buy.txt"; recover buy; fi
+elif [ "${CHECKS:-all}" != all ]; then
   if flow premium premium.yaml; then res PASS "Premium: paywall from the spark; a locked switch opens it on the feature; unlock, end (kept gifts)"; else res FAIL "Premium paywall and locks" "see maestro-premium.txt"; recover premium; fi
   if flow calc calc.yaml; then res PASS "Intruder Location (gift) opens the paywall; calculator opens on the first 1234=" ; else res FAIL "Intruder gift lock / calculator first try" "see maestro-calc.txt"; recover calc; fi
   gifts_checks

@@ -12,7 +12,7 @@ on:
         description: Photos-lock branch or commit
         default: main
       checks:
-        description: "all, or new: the first run and the newest checks only (a quicker round)"
+        description: "all, new (the first run and the newest checks only), or buy (the real purchase path against RevenueCat's Test Store)"
         default: all
 permissions:
   contents: read
@@ -52,7 +52,11 @@ jobs:
       - name: Build a release APK (x86_64, embedded bundle, no OTA check)
         env:
           # Test build: Premium unlocks for free (no store on the emulator).
-          EXPO_PUBLIC_PREMIUM_TEST: "1"
+          # checks=buy instead buys through RevenueCat's Test Store (its key is
+          # a secret; the build is made debuggable, the Test Store refuses others).
+          EXPO_PUBLIC_PREMIUM_TEST: ${{ inputs.checks == 'buy' && '0' || '1' }}
+          EXPO_PUBLIC_RC_TEST_KEY: ${{ inputs.checks == 'buy' && secrets.RC_TEST_STORE_KEY || '' }}
+          CHECKS: ${{ inputs.checks }}
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           cd app
@@ -66,6 +70,10 @@ jobs:
             sed -i 's/if (on) await SC.preventScreenCaptureAsync(KEY);/if (false) await SC.preventScreenCaptureAsync(KEY);/' src/security/screenPrivacy.js
             grep -q 'if (false) await SC.preventScreenCaptureAsync' src/security/screenPrivacy.js
             npx expo prebuild --platform android --no-install
+            if [ "$CHECKS" = buy ]; then
+              sed -i '0,/^\(\s*\)release {/s//&\n\1    debuggable true/' android/app/build.gradle
+              grep -n "debuggable true" android/app/build.gradle
+            fi
             # The memory line replaces Expo's own (2 GB) on a line of its own: the
             # file has no final newline, so a plain append was glued onto the last property.
             sed -i '/^org.gradle.jvmargs=/d' android/gradle.properties
@@ -110,7 +118,7 @@ jobs:
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - uses: reactivecircus/android-emulator-runner@v2
         env:
-          CHECKS: ${{ inputs.checks == 'new' && 'new' || 'all' }}
+          CHECKS: ${{ inputs.checks == 'new' && 'new' || inputs.checks == 'buy' && 'buy' || 'all' }}
         with:
           api-level: 30
           arch: x86_64
