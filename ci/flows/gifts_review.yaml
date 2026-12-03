@@ -1,0 +1,42 @@
+appId: com.photoslocked.app
+---
+# The App Review code (Photos-lock src/data/invites.js REVIEW_CODE): on a
+# phone with no friends yet, one code opens all three friend gifts (each one
+# celebrated), and the Gifts screen says all three are yours. Runs in
+# checks=buy, after buy.yaml (Premium on: the code must not care).
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      text: "Get 3 free gifts"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Get 3 free gifts"
+- extendedWaitUntil:
+    visible: "Gifts from friends"
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "code-input"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "code-input"
+- inputText: "GIFTS-REVIEW"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Lovely"
+    timeout: 8000
+- takeScreenshot: r01_review_unwrapped
+- tapOn: "Lovely"
+- tapOn:
+    text: "Lovely"
+    optional: true
+- tapOn:
+    text: "Lovely"
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: "All 3 gifts are yours.*"
+    direction: UP
+    timeout: 10000
+- takeScreenshot: r02_all_three
