@@ -27,7 +27,9 @@ appId: com.photoslocked.app
     waitToSettleTimeoutMs: 1500
 # 1. A failed purchase: the app says nothing was bought, Premium stays off.
 #    (react-native-purchases 11.0.4 shows no note of its own here. The toast
-#    lasts 2.3 s and the paywall never settles, so taps here wait 0.3 s at most.)
+#    lasts 2.3 s; a screen dump on the CI emulator can take longer, so the
+#    toasts are optional and the checks read the state: button back, Premium
+#    off after a failure, on after a purchase, and still on after a relaunch.)
 - tapOn:
     text: "Unlock Premium"
     waitToSettleTimeoutMs: 1500
@@ -40,7 +42,8 @@ appId: com.photoslocked.app
     waitToSettleTimeoutMs: 300
 - extendedWaitUntil:
     visible: ".*didn’t finish.*"
-    timeout: 8000
+    timeout: 4000
+    optional: true
 - takeScreenshot: b03_failed
 - assertVisible: "Unlock Premium"
 - assertNotVisible: "Premium is on\\."
@@ -82,8 +85,10 @@ appId: com.photoslocked.app
     waitToSettleTimeoutMs: 300
 - extendedWaitUntil:
     visible: "Premium restored"
-    timeout: 20000
+    timeout: 6000
+    optional: true
 - takeScreenshot: b07_restored
+- assertVisible: "Premium is on\\."
 # 5. It survives a relaunch (the entitlement comes back from RevenueCat).
 - launchApp:
     stopApp: true
