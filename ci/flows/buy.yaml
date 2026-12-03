@@ -26,7 +26,8 @@ appId: com.photoslocked.app
     id: "agree-tick"
     waitToSettleTimeoutMs: 1500
 # 1. A failed purchase: the app says nothing was bought, Premium stays off.
-#    (react-native-purchases 11.0.4 shows no note of its own here.)
+#    (react-native-purchases 11.0.4 shows no note of its own here. The toast
+#    lasts 2.3 s and the paywall never settles, so taps here wait 0.3 s at most.)
 - tapOn:
     text: "Unlock Premium"
     waitToSettleTimeoutMs: 1500
@@ -34,7 +35,9 @@ appId: com.photoslocked.app
     visible: "Test Store Purchase"
     timeout: 20000
 - takeScreenshot: b02_store_dialog
-- tapOn: "(?i)test failed purchase"
+- tapOn:
+    text: "(?i)test failed purchase"
+    waitToSettleTimeoutMs: 300
 - extendedWaitUntil:
     visible: ".*didn’t finish.*"
     timeout: 8000
@@ -48,7 +51,9 @@ appId: com.photoslocked.app
 - extendedWaitUntil:
     visible: "Test Store Purchase"
     timeout: 20000
-- tapOn: "(?i)cancel"
+- tapOn:
+    text: "(?i)cancel"
+    waitToSettleTimeoutMs: 300
 - assertNotVisible: ".*didn’t finish.*"
 - assertVisible: "Unlock Premium"
 - takeScreenshot: b04_cancelled
@@ -64,13 +69,17 @@ appId: com.photoslocked.app
     timeout: 20000
 - assertVisible: ".*\\$4\\.99.*"
 - takeScreenshot: b05_store_dialog_monthly
-- tapOn: "(?i)test valid purchase"
+- tapOn:
+    text: "(?i)test valid purchase"
+    waitToSettleTimeoutMs: 300
 - extendedWaitUntil:
     visible: "Premium is on\\."
     timeout: 30000
 - takeScreenshot: b06_bought
 # 4. Restore finds it in the store account.
-- tapOn: "Restore purchases"
+- tapOn:
+    text: "Restore purchases"
+    waitToSettleTimeoutMs: 300
 - extendedWaitUntil:
     visible: "Premium restored"
     timeout: 20000
