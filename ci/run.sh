@@ -224,7 +224,7 @@ fi # CHECKS=all, sections 2 to 10
 
 # The quick round also runs the 1.2.0 checks (they are inside the full run above).
 if [ "${CHECKS:-all}" = buy ]; then
-  if flow buy buy.yaml; then res PASS "Buying (RevenueCat Test Store): store prices on the paywall; a failed purchase says so and buys nothing; a valid one turns Premium on; Restore finds it"; else res FAIL "Buying through RevenueCat" "see maestro-buy.txt"; recover buy; fi
+  if flow buy buy.yaml; then res PASS "Buying (RevenueCat Test Store): store prices on the paywall; a failed or cancelled purchase buys nothing; a valid one turns Premium on and it is still on after a relaunch"; else res FAIL "Buying through RevenueCat" "see maestro-buy.txt"; recover buy; fi
 elif [ "${CHECKS:-all}" != all ]; then
   if flow premium premium.yaml; then res PASS "Premium: paywall from the spark; a locked switch opens it on the feature; unlock, end (kept gifts)"; else res FAIL "Premium paywall and locks" "see maestro-premium.txt"; recover premium; fi
   if flow calc calc.yaml; then res PASS "Intruder Location (gift) opens the paywall; calculator opens on the first 1234=" ; else res FAIL "Intruder gift lock / calculator first try" "see maestro-calc.txt"; recover calc; fi
@@ -388,7 +388,9 @@ fi # CHECKS=all, section 11
 # 12. React Native's animation engine: its own error lines, and JS errors.
 anim=$(grep -cE "Native animation workaround|Mapped style node|Mapped property node|animation cycle or disconnected graph" "$OUT/logcat.txt" 2>/dev/null)
 illegal=$(grep -c "JSApplicationIllegalArgumentException" "$OUT/logcat.txt" 2>/dev/null)
-jserr=$(grep -cE " E ReactNativeJS" "$OUT/logcat.txt" 2>/dev/null)
+# RevenueCat's own note that Google's Block Store is missing (emulator image
+# without it; real phones have it) is not an app error.
+jserr=$(grep -E " E ReactNativeJS" "$OUT/logcat.txt" 2>/dev/null | grep -vc "\[RevenueCat\] Failed to retrieve Block store data")
 soft=$(grep -c "ReactNoCrashSoftException" "$OUT/logcat.txt" 2>/dev/null)
 [ "${anim:-0}" = 0 ] && [ "${illegal:-0}" = 0 ] && res PASS "no animation engine errors in logcat" || res FAIL "animation engine errors" "race lines ${anim:-0}, illegal argument ${illegal:-0}"
 [ "${jserr:-0}" = 0 ] && res PASS "no JS errors in logcat" || res FAIL "JS errors in logcat: $jserr"

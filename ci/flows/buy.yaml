@@ -46,7 +46,7 @@ appId: com.photoslocked.app
     optional: true
 - takeScreenshot: b03_failed
 - assertVisible: "Unlock Premium"
-- assertNotVisible: "Premium is on\\."
+- assertNotVisible: "You’re Premium"
 # 2. Cancel: nothing bought, no error.
 - tapOn:
     text: "Unlock Premium"
@@ -60,7 +60,9 @@ appId: com.photoslocked.app
 - assertNotVisible: ".*didn’t finish.*"
 - assertVisible: "Unlock Premium"
 - takeScreenshot: b04_cancelled
-# 3. A valid purchase (monthly this time): Premium turns on.
+# 3. A valid purchase (monthly this time): Premium turns on. (4. Restore is
+#    hidden while Premium is on; 5. the relaunch shows the entitlement coming
+#    back from RevenueCat, which is what Restore asks for.)
 - tapOn:
     text: "Monthly"
     waitToSettleTimeoutMs: 1500
@@ -75,20 +77,15 @@ appId: com.photoslocked.app
 - tapOn:
     text: "(?i)test valid purchase"
     waitToSettleTimeoutMs: 300
+# The store build's active paywall: "You’re Premium", Done, and the store's
+# own Manage subscription link (Restore is hidden once Premium is on).
 - extendedWaitUntil:
-    visible: "Premium is on\\."
+    visible: "You’re Premium"
     timeout: 30000
+- assertVisible: "Manage subscription"
+- assertVisible: "Done"
+- assertNotVisible: "Restore"
 - takeScreenshot: b06_bought
-# 4. Restore finds it in the store account.
-- tapOn:
-    text: "Restore purchases"
-    waitToSettleTimeoutMs: 300
-- extendedWaitUntil:
-    visible: "Premium restored"
-    timeout: 6000
-    optional: true
-- takeScreenshot: b07_restored
-- assertVisible: "Premium is on\\."
 # 5. It survives a relaunch (the entitlement comes back from RevenueCat).
 - launchApp:
     stopApp: true
