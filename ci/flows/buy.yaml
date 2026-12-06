@@ -134,3 +134,9 @@ appId: com.photoslocked.app
     visible: "Restore Purchases"
     timeout: 20000
 - takeScreenshot: b09_settings_restore
+# Leave Settings scrolled to the top for the flows after this one.
+- scrollUntilVisible:
+    element:
+      text: ".*tools and 3 gifts are yours.*"
+    direction: UP
+    timeout: 15000
