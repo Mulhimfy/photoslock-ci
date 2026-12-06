@@ -21,12 +21,16 @@ appId: com.photoslocked.app
 - assertNotVisible: ".*\\(test\\).*"
 # App Review 3.1.1 (2026-12-05): a distinct Restore Purchases, always on
 # screen. Nothing bought yet: restoring finds nothing and Premium stays off.
-- assertVisible: "Restore Purchases"
+# By id: Settings (mounted under the paywall) has its own "Restore Purchases".
+- assertVisible:
+    id: "restore-purchases"
 - tapOn:
-    text: "Restore Purchases"
+    id: "restore-purchases"
     waitToSettleTimeoutMs: 1500
 - extendedWaitUntil:
-    visible: "Restore Purchases"
+    visible:
+      id: "restore-purchases"
+      text: "Restore Purchases"
     timeout: 20000
 - assertVisible: "Unlock Premium"
 - takeScreenshot: b00_restore_nothing
@@ -95,7 +99,8 @@ appId: com.photoslocked.app
     timeout: 30000
 - assertVisible: "Manage subscription"
 - assertVisible: "Done"
-- assertNotVisible: "Restore Purchases"
+- assertNotVisible:
+    id: "restore-purchases"
 - takeScreenshot: b06_bought
 # 5. It survives a relaunch (the entitlement comes back from RevenueCat).
 - launchApp:
