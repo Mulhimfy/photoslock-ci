@@ -80,6 +80,18 @@ jobs:
               node -e 'const s=require("fs").readFileSync(process.argv[1],"utf8");try{const j=JSON.parse(s.slice(s.indexOf("[")));for(const b of j)console.log("OK build "+b.id+" "+b.platform+" version "+b.appVersion+" ("+b.appBuildVersion+") runtime "+b.runtimeVersion)}catch(e){console.log("no build json")}' "$RUNNER_TEMP/out/build.json"
               ;;
             build-ios)
+              # Apple: from April 2027 uploads need the iOS 27 SDK (Xcode 27), and an app built on it opens
+              # on iOS 27 only with the UIKit scene life cycle, which Expo has from SDK 58 (Photos-lock
+              # IOS_SDK_2027.md, OPEN.md I3). So no iOS build below SDK 58, nor on an image older than Xcode 27.
+              if ! node -e '
+                const fs = require("fs");
+                const sdk = +require(process.cwd() + "/node_modules/expo/package.json").version.split(".")[0];
+                const img = ((JSON.parse(fs.readFileSync("eas.json", "utf8")).build.production || {}).ios || {}).image || "auto";
+                const okImg = img === "auto" || img === "latest" || /xcode-(2[7-9]|[3-9][0-9])/.test(img);
+                console.log((sdk >= 58 && okImg ? "OK" : "FAIL") + " iOS 27 SDK: Expo SDK " + sdk + ", image " + img + " (needs SDK 58+, Xcode 27+)");
+                process.exit(sdk >= 58 && okImg ? 0 : 1);'; then
+                exit 1
+              fi
               EXPO_NO_CAPABILITY_SYNC=1 npx --yes eas-cli@latest build --platform ios --profile production --non-interactive --no-wait --json > "$RUNNER_TEMP/out/build.json" 2> "$RUNNER_TEMP/out/eas.log"
               rc=$?
               node -e 'const s=require("fs").readFileSync(process.argv[1],"utf8");try{const j=JSON.parse(s.slice(s.indexOf("[")));for(const b of j)console.log("OK build "+b.id+" "+b.platform+" version "+b.appVersion+" ("+b.appBuildVersion+") runtime "+b.runtimeVersion)}catch(e){console.log("no build json")}' "$RUNNER_TEMP/out/build.json"
