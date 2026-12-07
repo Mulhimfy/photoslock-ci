@@ -2,8 +2,11 @@ appId: com.photo-locked.app
 ---
 # B9 (Photos-lock OPEN.md): no notification alert at first launch or through
 # setup. Nothing here answers a system alert; each stage asserts there is none.
+# Maestro's default (all: allow) presets notifications and taps Allow on the alert itself (run 47752326217 passed 1.1.3, which asks): unset leaves the alert for the asserts.
 - launchApp:
     clearState: true
+    permissions:
+      all: unset
 - extendedWaitUntil:
     visible: "Continue"
     timeout: 90000

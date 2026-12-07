@@ -1,8 +1,11 @@
 appId: com.photoslocked.app
 ---
 # First run without answering any permission dialog (device-test checks=notify, Android 13+).
+# Maestro's default (all: allow) grants every permission before launch, so a request would never show: unset leaves the fresh install's state.
 - launchApp:
     clearState: true
+    permissions:
+      all: unset
 - extendedWaitUntil:
     visible: "Continue"
     timeout: 90000
