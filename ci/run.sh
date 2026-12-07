@@ -358,30 +358,40 @@ fi
 alive || { res FAIL "app died in the browser check"; recover browser-dead; }
 
 if [ "${CHECKS:-all}" = all ]; then
-# 11. The daily reminder: saved and handed to the alarm manager.
-adb shell dumpsys alarm > "$OUT/alarms.txt" 2>/dev/null
-alarms=$(grep -c "$PKG" "$OUT/alarms.txt" 2>/dev/null)
-
-# 11b. And it fires: the clock is moved to 19:59:30 tomorrow, so both the 8pm
-#      reminder and the day-one nudge are due within the minute.
+# 11. The daily reminder (1.2.2: the kit's own alarm, Photos-lock OPEN.md B3),
+#     armed by the import's offer above (Android 11 allows notifications).
 adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
+adb shell dumpsys alarm > "$OUT/alarms.txt" 2>/dev/null
+kit_alarms=$(grep -c 'walarm\*:expo.modules.photoslockkit.REMINDER_FIRE' "$OUT/alarms.txt")
+adb shell cat /data/data/$PKG/shared_prefs/photoslockkit.reminder.xml > "$OUT/kit-prefs.xml" 2>/dev/null
+expo_daily=$(adb shell cat /data/data/$PKG/shared_prefs/expo.modules.notifications.SharedPreferencesNotificationsStore.xml 2>/dev/null | grep -c 'notification_request-daily-reminder')
+
+# 11b. And it fires: the clock is moved to 19:59:30 tomorrow. The kit's alarm
+#      is inexact (a 10 min window), so up to 12 min.
 adb shell settings put global auto_time 0 >/dev/null 2>&1
 log "clock: $(adb shell date "$(date -d tomorrow +%m%d)1959.30" 2>&1 | tr -d '\r')"
 fired=0
-for i in 1 2 3 4 5 6 7 8 9; do
+for i in $(seq 1 72); do
   sleep 10
   adb shell dumpsys notification --noredact > "$OUT/notifications.txt" 2>/dev/null
-  fired=$(grep -c "NotificationRecord.*pkg=$PKG" "$OUT/notifications.txt" 2>/dev/null)
+  fired=$(grep -cE "NotificationRecord.*pkg=$PKG.*tag=photoslock\.reminder" "$OUT/notifications.txt" 2>/dev/null)
   [ "${fired:-0}" -ge 1 ] && break
 done
+log "reminder check ended after ~$((i * 10)) s, clock $(adb shell date +%H:%M:%S | tr -d '\r')"
 shot s99_after_8pm
-[ "${fired:-0}" -ge 1 ] && res PASS "the reminder fires at 8pm" "notifications posted: $fired" || res FAIL "no reminder posted at 8pm"
-alive || res FAIL "app died when the reminder fired"
+expo_posted=$(grep -cE "NotificationRecord.*pkg=$PKG.*tag=daily-reminder" "$OUT/notifications.txt" 2>/dev/null)
+[ "${fired:-0}" -ge 1 ] && [ "${expo_posted:-0}" = 0 ] && res PASS "the reminder fires at 8pm (posted by the kit's receiver)" || res FAIL "no kit reminder posted at 8pm" "kit ${fired:-0}, expo ${expo_posted:-0}"
+alive || res INFO "app not running after the reminder (the receiver needs no app)"
+sleep 3
+adb shell dumpsys alarm > "$OUT/alarms-after.txt" 2>/dev/null
+rearmed=$(grep -c 'walarm\*:expo.modules.photoslockkit.REMINDER_FIRE' "$OUT/alarms-after.txt")
 sleep 2
 alive && log "app alive at end" || log "app NOT running at end"
 kill $LOGPID 2>/dev/null
 notif=$(grep -c "expo-notifications: Action .* failed" "$OUT/logcat.txt" 2>/dev/null)
-[ "${notif:-0}" = 0 ] && [ "${alarms:-0}" -ge 1 ] && res PASS "reminder saved and scheduled" "alarm lines: $alarms" || res FAIL "reminder not scheduled" "save failures ${notif:-0}, alarm lines ${alarms:-0}"
+[ "${notif:-0}" = 0 ] && [ "${kit_alarms:-0}" -ge 1 ] && [ "${expo_daily:-1}" = 0 ] && [ "${rearmed:-0}" -ge 1 ] \
+  && res PASS "reminder saved and scheduled by the kit, not expo; the next day armed after it fired" "kit alarms $kit_alarms, then $rearmed" \
+  || res FAIL "reminder not scheduled by the kit" "kit alarms ${kit_alarms:-0} then ${rearmed:-0}, expo daily entries ${expo_daily:-?}, expo failures ${notif:-0}"
 
 fi # CHECKS=all, section 11
 [ "${CHECKS:-all}" = all ] || kill $LOGPID 2>/dev/null
@@ -396,6 +406,11 @@ soft=$(grep -c "ReactNoCrashSoftException" "$OUT/logcat.txt" 2>/dev/null)
 [ "${anim:-0}" = 0 ] && [ "${illegal:-0}" = 0 ] && res PASS "no animation engine errors in logcat" || res FAIL "animation engine errors" "race lines ${anim:-0}, illegal argument ${illegal:-0}"
 [ "${jserr:-0}" = 0 ] && res PASS "no JS errors in logcat" || res FAIL "JS errors in logcat: $jserr"
 res INFO "soft exceptions ${soft:-0}"
+
+# 12b. Fabric mounting (Photos-lock OPEN.md B8): React Native's "Unable to find
+#      viewState" (a crash when it is in a mount batch) and its soft relatives.
+mount=$(grep -cE "Unable to find viewState|RetryableMountingLayerException|addViewAt: failed to insert|dispatchMountItems: caught exception" "$OUT/logcat.txt" 2>/dev/null)
+[ "${mount:-0}" = 0 ] && res PASS "no Fabric mounting errors in logcat" || res FAIL "Fabric mounting errors in logcat: $mount"
 
 # 13. Crashes / ANRs during the whole run.
 crashes=$(grep -c "FATAL EXCEPTION" "$OUT/logcat.txt" 2>/dev/null)

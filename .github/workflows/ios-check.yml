@@ -192,6 +192,16 @@ jobs:
           flow() { (cd "$OUT/maestro" && maestro --device "$DEV" test --debug-output "$OUT/maestro/$1" "$GITHUB_WORKSPACE/ci/ios/$1.yaml") > "$OUT/maestro-$1.txt" 2>&1; }
           # A driver that never started ran no step, so one more try is safe.
           setup_ok() { flow setup && return 0; grep -qE "iOS driver not ready|became unreachable|Failed to connect" "$OUT/maestro-setup.txt" "$OUT"/maestro/setup/.maestro/tests/*/maestro.log 2>/dev/null && sleep 20 && flow setup; }
+          # B9 (Photos-lock OPEN.md): the first Maestro run, so the app has never been answered:
+          # no notification alert at first launch or through setup (nothing taps Allow).
+          noprompt_ok() { flow noprompt && return 0; grep -qE "iOS driver not ready|became unreachable|Failed to connect" "$OUT/maestro-noprompt.txt" "$OUT"/maestro/noprompt/.maestro/tests/*/maestro.log 2>/dev/null && sleep 20 && flow noprompt; }
+          if noprompt_ok; then
+            res PASS "no notification prompt at first launch or through setup on iOS"
+          elif grep -q "Would Like to Send You Notifications" "$OUT/maestro-noprompt.txt"; then
+            res FAIL "a notification prompt at first run on iOS" "see maestro-noprompt.txt"
+          else
+            res FAIL "the no-prompt first run did not finish" "see maestro-noprompt.txt"
+          fi
           if setup_ok; then
             res PASS "first run on iOS: onboarding, passcode, Albums"
             if flow note; then res PASS "a secure note is saved (sealed by CryptoKit)"; else res FAIL "saving a secure note" "see maestro-note.txt"; fi

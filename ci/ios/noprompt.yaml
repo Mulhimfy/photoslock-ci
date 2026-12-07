@@ -1,0 +1,58 @@
+appId: com.photo-locked.app
+---
+# B9 (Photos-lock OPEN.md): no notification alert at first launch or through
+# setup. Nothing here answers a system alert; each stage asserts there is none.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 3000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: ".*Would Like to Send You Notifications.*"
+- takeScreenshot: np01_onboarding_a
+- swipe:
+    direction: DOWN
+    duration: 1200
+- takeScreenshot: np01_onboarding_b
+- tapOn: "Continue"
+- tapOn: "Continue"
+- takeScreenshot: np02_onboarding_last
+- tapOn: "Get Started"
+- extendedWaitUntil:
+    visible: "Create a Passcode"
+    timeout: 20000
+- takeScreenshot: np03_passcode
+- tapOn: "1"
+- tapOn: "2"
+- tapOn: "3"
+- tapOn: "4"
+- extendedWaitUntil:
+    visible: "Confirm Passcode"
+    timeout: 10000
+- tapOn: "1"
+- tapOn: "2"
+- tapOn: "3"
+- tapOn: "4"
+# The Welcome step waits for Face ID's first answer, and the CI simulator took
+# 41 s to make its first LAContext (run 44928285737).
+- extendedWaitUntil:
+    visible: "Later|Not Now"
+    timeout: 120000
+- takeScreenshot: np04_welcome
+- assertNotVisible: ".*Would Like to Send You Notifications.*"
+- runFlow:
+    when:
+      visible: "Not Now"
+    commands:
+      - tapOn: "Not Now"
+- tapOn: "Later"
+- extendedWaitUntil:
+    visible: "Albums"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: np05_albums
+- assertNotVisible: ".*Would Like to Send You Notifications.*"

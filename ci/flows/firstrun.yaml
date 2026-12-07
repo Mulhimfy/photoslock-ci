@@ -1,0 +1,52 @@
+appId: com.photoslocked.app
+---
+# First run without answering any permission dialog (device-test checks=notify, Android 13+).
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: n01_onboarding_a
+- swipe:
+    direction: DOWN
+    duration: 1200
+- takeScreenshot: n01_onboarding_b
+- tapOn: "Continue"
+- tapOn: "Continue"
+- takeScreenshot: n02_onboarding_last
+- tapOn: "Get Started"
+- extendedWaitUntil:
+    visible: "Create a Passcode"
+    timeout: 20000
+- takeScreenshot: n03_passcode
+- tapOn: "1"
+- tapOn: "2"
+- tapOn: "3"
+- tapOn: "4"
+- extendedWaitUntil:
+    visible: "Confirm Passcode"
+    timeout: 10000
+- tapOn: "1"
+- tapOn: "2"
+- tapOn: "3"
+- tapOn: "4"
+- extendedWaitUntil:
+    visible: "Later|Not Now"
+    timeout: 20000
+- takeScreenshot: n04_welcome
+- runFlow:
+    when:
+      visible: "Not Now"
+    commands:
+      - tapOn: "Not Now"
+- tapOn: "Later"
+- extendedWaitUntil:
+    visible: "Albums"
+    timeout: 20000
+# No "Allow" tap here (setup.yaml has one for old builds): any dialog left
+# on the screen is for notify.sh to find. Main's mount effects get 10 s.
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: n05_albums

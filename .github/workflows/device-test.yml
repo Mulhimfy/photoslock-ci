@@ -12,18 +12,21 @@ on:
         description: Photos-lock branch or commit
         default: main
       checks:
-        description: "all, new (the first run and the newest checks only), or buy (the real purchase path against RevenueCat's Test Store)"
+        description: "all, new (the first run and the newest checks only), buy (the real purchase path against RevenueCat's Test Store), or notify (Android 14: no prompt at first run, the upgrade from old_ref, the kit's 8 pm reminder; ci/notify.sh)"
         default: all
+      old_ref:
+        description: "checks=notify: the build upgraded from (default: 1.2.1, vc 32)"
+        default: 7488b9677063ae9ddbc97c9993f20e0833f94c0d
 permissions:
   contents: read
 concurrency:
-  group: device-test-${{ inputs.ref }}
+  group: device-test-${{ inputs.ref }}-${{ inputs.checks }}
   cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: ${{ inputs.checks == 'notify' && 120 || 75 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -33,6 +36,14 @@ jobs:
           ssh-key: ${{ secrets.DEPLOY_KEY }}
           persist-credentials: false
           path: app
+      - if: ${{ inputs.checks == 'notify' }}
+        uses: actions/checkout@v4
+        with:
+          repository: Mulhimfy/Photos-lock
+          ref: ${{ inputs.old_ref }}
+          ssh-key: ${{ secrets.DEPLOY_KEY }}
+          persist-credentials: false
+          path: old
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -102,9 +113,31 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/app.apk" 2>/dev/null
           echo "build exit $rc, commit $(cat "$RUNNER_TEMP/out/commit.txt")"
           test -f "$RUNNER_TEMP/app.apk"
+      - name: checks=notify, the old build too (same steps, its own folder)
+        if: ${{ inputs.checks == 'notify' }}
+        env:
+          EXPO_PUBLIC_PREMIUM_TEST: "1"
+        run: |
+          cd old
+          {
+            npm ci --no-audit --no-fund
+            node -e '
+              const fs = require("fs"); const a = JSON.parse(fs.readFileSync("app.json", "utf8"));
+              a.expo.updates = { ...a.expo.updates, checkAutomatically: "NEVER" };
+              fs.writeFileSync("app.json", JSON.stringify(a, null, 2));'
+            sed -i 's/if (on) await SC.preventScreenCaptureAsync(KEY);/if (false) await SC.preventScreenCaptureAsync(KEY);/' src/security/screenPrivacy.js
+            npx expo prebuild --platform android --no-install
+            sed -i '/^org.gradle.jvmargs=/d' android/gradle.properties
+            printf '\norg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=2g -XX:+UseParallelGC\n' >> android/gradle.properties
+            echo 'gradle.taskGraph.whenReady { g -> g.allTasks.findAll { it.name.startsWith("lintVital") }.each { it.enabled = false } }' > "$RUNNER_TEMP/nolint.gradle"
+            (cd android && ./gradlew -I "$RUNNER_TEMP/nolint.gradle" assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q)
+          } > "$RUNNER_TEMP/out/build-old.log" 2>&1
+          echo "old build exit $?, commit $(git rev-parse --short HEAD)"
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/old.apk"
+          rm -rf node_modules android
       - name: Free disk (the emulator needs room)
         run: |
-          rm -rf app/node_modules app/android
+          rm -rf app/node_modules app/android old
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/lib/android/sdk/ndk
           df -h / | tail -1
       - name: Enable KVM
@@ -118,18 +151,18 @@ jobs:
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - uses: reactivecircus/android-emulator-runner@v2
         env:
-          CHECKS: ${{ inputs.checks == 'new' && 'new' || inputs.checks == 'buy' && 'buy' || 'all' }}
+          CHECKS: ${{ inputs.checks == 'new' && 'new' || inputs.checks == 'buy' && 'buy' || inputs.checks == 'notify' && 'notify' || 'all' }}
         with:
-          api-level: 30
+          api-level: ${{ inputs.checks == 'notify' && 34 || 30 }}
           arch: x86_64
           target: google_apis
           profile: pixel_5
-          ram-size: 2048M
+          ram-size: ${{ inputs.checks == 'notify' && '3072M' || '2048M' }}
           heap-size: 256M
           disk-size: 4G
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: false
-          script: CHECKS="$CHECKS" bash ci/run.sh "$RUNNER_TEMP/app.apk" "$RUNNER_TEMP/out"
+          script: if [ "$CHECKS" = notify ]; then bash ci/notify.sh "$RUNNER_TEMP/app.apk" "$RUNNER_TEMP/old.apk" "$RUNNER_TEMP/out"; else CHECKS="$CHECKS" bash ci/run.sh "$RUNNER_TEMP/app.apk" "$RUNNER_TEMP/out"; fi
       - name: Results (public lines are PASS / FAIL only)
         if: always()
         run: |
@@ -145,7 +178,7 @@ jobs:
           mkdir -p sealed
           tar czf "$RUNNER_TEMP/out.tgz" -C "$RUNNER_TEMP" out
           openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ARTIFACT_KEY -in "$RUNNER_TEMP/out.tgz" -out sealed/out.tgz.sealed
-          rm -rf "$RUNNER_TEMP/out" "$RUNNER_TEMP/out.tgz" "$RUNNER_TEMP/app.apk" app
+          rm -rf "$RUNNER_TEMP/out" "$RUNNER_TEMP/out.tgz" "$RUNNER_TEMP/app.apk" "$RUNNER_TEMP/old.apk" app old
           ls -la sealed
       - if: always()
         uses: actions/upload-artifact@v4
