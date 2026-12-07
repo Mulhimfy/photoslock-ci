@@ -73,6 +73,38 @@ alive() { adb shell pidof $PKG >/dev/null 2>&1; }
 # After a failed step: relaunch and unlock, so one failure can't break the next checks.
 recover() { log "recover after $1"; flow "recover-$1" relock.yaml >/dev/null 2>&1 || true; }
 
+# 9b. Fabric inserts under fire (Photos-lock OPEN.md B8, React Native's
+#     "Unable to find viewState" in addViewAt): a Settings page pushed and
+#     popped mid-transition, tabs hopped and the + menu opened and closed as
+#     fast as adb types, no waiting for the screen to settle. Then logcat.
+mid() { read -r x1 y1 x2 y2 <<< "$1"; echo "$(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))"; }
+b8_stress() {
+  local mark A L W S I P k before after
+  mark=$(wc -l < "$OUT/logcat.txt")
+  dump b8_tabs > /dev/null
+  A=$(bounds b8_tabs "Albums"); L=$(bounds b8_tabs "Library"); W=$(bounds b8_tabs "Browser"); S=$(bounds b8_tabs "Settings"); P=$(bounds b8_tabs "Add")
+  if [ -z "$A" ] || [ -z "$L" ] || [ -z "$W" ] || [ -z "$S" ] || [ -z "$P" ]; then res FAIL "B8 stress: tab bar not found" "see ui/b8_tabs.xml"; return; fi
+  A=$(mid "$A"); L=$(mid "$L"); W=$(mid "$W"); S=$(mid "$S"); P=$(mid "$P")
+  for k in $(seq 1 12); do adb shell "input tap $P; sleep 0.2; input keyevent 4"; done
+  adb shell input tap $S; sleep 2
+  dump b8_settings > /dev/null
+  I=$(bounds b8_settings "Intruder Alert")
+  if [ -n "$I" ]; then
+    I=$(mid "$I")
+    for k in $(seq 1 25); do adb shell "input tap $I; sleep 0.3; input keyevent 4"; done
+    for k in $(seq 1 10); do adb shell "input tap $I; input keyevent 4"; done
+  fi
+  for k in $(seq 1 15); do adb shell "input tap $A; input tap $L; input tap $W; input tap $S"; done
+  adb shell input tap $A; sleep 3
+  shot s92_after_b8
+  after=$(tail -n +"$mark" "$OUT/logcat.txt" | grep -cE "Unable to find viewState|RetryableMountingLayerException|addViewAt: failed to insert|dispatchMountItems: caught exception")
+  if ! alive; then res FAIL "B8 stress: the app died" "see logcat.txt"; recover b8-dead
+  elif [ "${after:-0}" = 0 ]; then res PASS "B8 stress: 35 page push/pops mid-transition, 60 fast tab hops, 12 + menus, no mounting error"
+  else res FAIL "B8 stress: mounting errors $after"; fi
+  recover b8
+}
+
+
 adb wait-for-device
 log "sdk $(adb shell getprop ro.build.version.sdk | tr -d '\r')"
 log "install: $(adb install -r "$APK" 2>&1 | tail -1)"
@@ -199,6 +231,7 @@ recover share
 # 9. Many screen changes in a row.
 if flow stress stress.yaml; then res PASS "12 page pushes, 20 tab hops, 4 + menus in a row"; else res FAIL "screen-change stress" "see maestro-stress.txt"; recover stress; fi
 alive || { res FAIL "app died during the stress"; recover stress-dead; }
+b8_stress
 
 # 10. The lock screen: a wrong passcode, then five relaunches with the four
 #     digits tapped as fast as adb can (a spring still running under each digit).
@@ -227,6 +260,7 @@ if [ "${CHECKS:-all}" = buy ]; then
   if flow buy buy.yaml; then res PASS "Buying (RevenueCat Test Store): store prices on the paywall; a failed or cancelled purchase buys nothing; a valid one turns Premium on and it is still on after a relaunch"; else res FAIL "Buying through RevenueCat" "see maestro-buy.txt"; recover buy; fi
   if flow gifts_review gifts_review.yaml; then res PASS "App Review code: GIFTS-REVIEW opens all three friend gifts on a phone with no friends"; else res FAIL "App Review gifts code" "see maestro-gifts_review.txt"; recover gifts_review; fi
 elif [ "${CHECKS:-all}" != all ]; then
+  b8_stress
   if flow premium premium.yaml; then res PASS "Premium: paywall from the spark; a locked switch opens it on the feature; unlock, end (kept gifts)"; else res FAIL "Premium paywall and locks" "see maestro-premium.txt"; recover premium; fi
   if flow calc calc.yaml; then res PASS "Intruder Location (gift) opens the paywall; calculator opens on the first 1234=" ; else res FAIL "Intruder gift lock / calculator first try" "see maestro-calc.txt"; recover calc; fi
   gifts_checks
