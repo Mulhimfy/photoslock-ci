@@ -22,7 +22,8 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: macos-15
+    # Xcode 27 (default 27.1, as the EAS store image for Expo SDK 58): the iOS 27 SDK, as Apple needs from April 2027.
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +36,7 @@ jobs:
           path: app
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - uses: actions/setup-java@v4
         with:
           distribution: zulu

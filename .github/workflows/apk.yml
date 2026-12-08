@@ -25,7 +25,7 @@ jobs:
           path: app
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           # npm's download cache only (public packages), never node_modules.
           cache: npm
           cache-dependency-path: app/package-lock.json
