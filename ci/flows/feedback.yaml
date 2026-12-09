@@ -1,0 +1,59 @@
+appId: com.photoslocked.app
+---
+# 1.2.3: Settings > Support > Send Feedback (Android only). The sheet opens
+# with the keyboard up and rides above it; Send does nothing under two letters;
+# a note goes through the app-feedback Worker (this test build sends the
+# Worker's honeypot field: answered {"ok":true}, never delivered), the button
+# says "Sent. Thank you" and the sheet closes. Back closes an open sheet.
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      text: "Send Feedback"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Send Feedback"
+- extendedWaitUntil:
+    visible: "We read every note."
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: fb01_sheet
+- inputText: "a"
+- tapOn:
+    text: "Send"
+    waitToSettleTimeoutMs: 1500
+- assertNotVisible: "Sent. Thank you"
+- assertVisible: "We read every note."
+- inputText: " CI check of the feedback box"
+- tapOn: "Email for a reply \\(optional\\)"
+- inputText: "ci@example.com"
+- takeScreenshot: fb02_typed_keyboard
+# With the keyboard still up: the button must sit above it for this tap to land.
+- tapOn:
+    text: "Send"
+- extendedWaitUntil:
+    visible: "Sent. Thank you"
+    timeout: 25000
+- takeScreenshot: fb03_sent
+- extendedWaitUntil:
+    notVisible: "We read every note."
+    timeout: 8000
+- assertVisible: "Send Feedback"
+# Open again: the sent note is cleared; Back (keyboard, then sheet) closes it.
+- tapOn: "Send Feedback"
+- extendedWaitUntil:
+    visible: "We read every note."
+    timeout: 8000
+- assertNotVisible: ".*CI check of the feedback box.*"
+- back
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    when:
+      visible: "We read every note."
+    commands:
+      - back
+- extendedWaitUntil:
+    notVisible: "We read every note."
+    timeout: 8000
+- takeScreenshot: fb04_closed

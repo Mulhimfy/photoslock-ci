@@ -67,6 +67,8 @@ jobs:
           # a secret; the build is made debuggable, the Test Store refuses others).
           EXPO_PUBLIC_PREMIUM_TEST: ${{ inputs.checks == 'buy' && '0' || '1' }}
           EXPO_PUBLIC_RC_TEST_KEY: ${{ inputs.checks == 'buy' && secrets.RC_TEST_STORE_KEY || '' }}
+          # Send Feedback's notes carry the Worker's honeypot field: answered, never delivered.
+          EXPO_PUBLIC_FEEDBACK_DRY: "1"
           CHECKS: ${{ inputs.checks }}
         run: |
           mkdir -p "$RUNNER_TEMP/out"

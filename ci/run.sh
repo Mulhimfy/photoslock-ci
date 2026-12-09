@@ -58,6 +58,16 @@ gifts_checks() {
   fi
 }
 
+# 1.2.3: Send Feedback (Settings > Support). The test build's note carries the
+# Worker's honeypot field (EXPO_PUBLIC_FEEDBACK_DRY), so it is answered and never delivered.
+feedback_check() {
+  if flow feedback feedback.yaml; then
+    res PASS "Send Feedback: the Settings row, the sheet above the keyboard, Send waits for 2 letters, a note sent through the Worker (honeypot, not delivered), Sent. Thank you, closed, cleared; Back closes"
+  else
+    res FAIL "Send Feedback" "see maestro-feedback.txt"; recover feedback
+  fi
+}
+
 flow() { # name file -> 0 on pass
   local rc try
   for try in 1 2; do
@@ -204,6 +214,7 @@ alive || { res FAIL "app died during the tour"; recover tour-dead; }
 if flow features features.yaml; then res PASS "1.2.0 tour: every new hub and feature screen opens"; else res FAIL "1.2.0 feature screens" "see maestro-features.txt"; recover features; fi
 alive || { res FAIL "app died during the 1.2.0 tour"; recover features-dead; }
 if flow premium premium.yaml; then res PASS "Premium: paywall from the spark; a locked switch opens it on the feature; unlock, end (kept gifts)"; else res FAIL "Premium paywall and locks" "see maestro-premium.txt"; recover premium; fi
+feedback_check
 
 # 8. Share from the viewer: the system share sheet opens and the app survives it.
 if flow share share.yaml; then
@@ -264,6 +275,7 @@ elif [ "${CHECKS:-all}" != all ]; then
   if flow premium premium.yaml; then res PASS "Premium: paywall from the spark; a locked switch opens it on the feature; unlock, end (kept gifts)"; else res FAIL "Premium paywall and locks" "see maestro-premium.txt"; recover premium; fi
   if flow calc calc.yaml; then res PASS "Intruder Location (gift) opens the paywall; calculator opens on the first 1234=" ; else res FAIL "Intruder gift lock / calculator first try" "see maestro-calc.txt"; recover calc; fi
   gifts_checks
+  feedback_check
 fi
 
 # 10b. Fullscreen video (Photos-lock OPEN.md B6). Back from fullscreen after the
