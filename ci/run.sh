@@ -62,7 +62,7 @@ gifts_checks() {
 # Worker's honeypot field (EXPO_PUBLIC_FEEDBACK_DRY), so it is answered and never delivered.
 feedback_check() {
   if flow feedback feedback.yaml; then
-    res PASS "Send Feedback: the Settings row, the sheet above the keyboard, Send waits for 2 letters, a note sent through the Worker (honeypot, not delivered), Sent. Thank you, closed, cleared; Back closes"
+    res PASS "Send Feedback: the Settings row, the sheet above the keyboard, Send waits for 2 letters, a note sent through the Worker (honeypot, not delivered): the sheet closes and the note is cleared; Back closes"
   else
     res FAIL "Send Feedback" "see maestro-feedback.txt"; recover feedback
   fi
