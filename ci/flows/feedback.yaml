@@ -6,10 +6,12 @@ appId: com.photoslocked.app
 # Worker's honeypot field: answered {"ok":true}, never delivered), the button
 # says "Sent. Thank you" and the sheet closes. Back closes an open sheet.
 - tapOn: "Settings"
+# Centred: at the edge the row can sit under the floating tab bar and its +.
 - scrollUntilVisible:
     element:
       text: "Send Feedback"
     direction: DOWN
+    centerElement: true
     timeout: 15000
 - tapOn: "Send Feedback"
 - extendedWaitUntil:
